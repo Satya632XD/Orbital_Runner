@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Orbit Runner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; background:#05060c; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  #canvas-container { width:100vw; height:100vh; position:relative; user-select:none; }
+  canvas { display:block; }
+
+  #hud { position:absolute; top:20px; left:50%; transform:translateX(-50%); color:#ffe14d; font-size:32px; font-weight:700; letter-spacing:2px;
+    text-shadow:0 0 12px rgba(255,225,77,.8), 0 0 30px rgba(255,225,77,.4); pointer-events:none; display:none; transition: color .6s, text-shadow .6s; }
+  #best { position:absolute; top:24px; right:24px; color:#4dd9ff; font-size:13px; letter-spacing:1.5px; opacity:.7; pointer-events:none; display:none; }
+  #zoneLabel { position:absolute; top:60px; left:50%; transform:translateX(-50%); font-size:12px; letter-spacing:4px; text-transform:uppercase;
+    color:#8899bb; opacity:0; pointer-events:none; transition: opacity .8s; }
+  #zoneLabel.show { opacity:0.85; }
+  #muteBtn { position:absolute; top:22px; left:24px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.06); color:#cfe0ff; font-size:15px; display:none; align-items:center; justify-content:center; cursor:pointer; }
+
+  #startScreen, #overScreen {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center, rgba(20,20,40,.4) 0%, rgba(5,6,12,.9) 70%);
+    text-align:center;
+  }
+  #overScreen { display:none; background:rgba(5,6,12,.8); }
+
+  .title { font-size:48px; font-weight:800; letter-spacing:6px; color:#fff; text-shadow:0 0 20px #4dd9ff, 0 0 50px rgba(77,217,255,.5); margin-bottom:8px; }
+  .subtitle { color:#8899bb; font-size:14px; letter-spacing:2px; margin-bottom:36px; text-transform:uppercase; }
+  .btn { padding:16px 48px; font-size:18px; font-weight:700; letter-spacing:2px; color:#05060c;
+    background:linear-gradient(135deg,#ffe14d,#ff9f4d); border:none; border-radius:999px; cursor:pointer;
+    box-shadow:0 0 30px rgba(255,225,77,.5); text-transform:uppercase; }
+  .btn.blue { background:linear-gradient(135deg,#4dd9ff,#4d7fff); box-shadow:0 0 30px rgba(77,217,255,.5); }
+  .hint { margin-top:32px; color:#556688; font-size:13px; line-height:1.8; }
+
+  .overTitle { font-size:40px; font-weight:800; letter-spacing:4px; color:#ff3fa4; text-shadow:0 0 25px rgba(255,63,164,.7); margin-bottom:12px; }
+  .overScore { color:#fff; font-size:20px; margin-bottom:4px; letter-spacing:1px; }
+  .overScore b { color:#ffe14d; }
+  .overBest { color:#8899bb; font-size:14px; margin-bottom:28px; }
+  .zonesReached { color:#556688; font-size:12px; letter-spacing:1px; margin-bottom:24px; text-transform:uppercase; }
+
+  #touchControls { position:absolute; inset:0; display:none; }
+  #touchControls div { flex:1; }
+  #touchControls.active { display:flex; }
+
+  #zoneProgress { position:absolute; bottom:0; left:0; height:3px; background:linear-gradient(90deg,#4dd9ff,#ffe14d); width:0%;
+    transition: width .2s linear; display:none; box-shadow: 0 0 10px rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+<div id="canvas-container">
+  <div id="muteBtn">🔊</div>
+  <div id="hud">0</div>
+  <div id="best">BEST: 0</div>
+  <div id="zoneLabel"></div>
+  <div id="zoneProgress"></div>
+
+  <div id="startScreen">
+    <div class="title">ORBIT RUNNER</div>
+    <div class="subtitle">Dodge · Jump · Survive · 4 Zones</div>
+    <button class="btn" id="startBtn">Start Run</button>
+    <div class="hint">← → or A / D to steer &nbsp;·&nbsp; Space / ↑ to jump<br/>(or tap left / right / center on mobile)</div>
+  </div>
+
+  <div id="overScreen">
+    <div class="overTitle">RUN OVER</div>
+    <div class="overScore">Distance: <b id="finalScore">0</b></div>
+    <div class="overBest" id="bestScoreLine">Best: 0</div>
+    <div class="zonesReached" id="zonesReachedLine"></div>
+    <button class="btn blue" id="retryBtn">Try Again</button>
+  </div>
+
+  <div id="touchControls">
+    <div id="touchLeft"></div>
+    <div id="touchJump"></div>
+    <div id="touchRight"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  const hud = document.getElementById('hud');
+  const bestEl = document.getElementById('best');
+  const zoneLabel = document.getElementById('zoneLabel');
+  const zoneProgress = document.getElementById('zoneProgress');
+  const muteBtn = document.getElementById('muteBtn');
+  const startScreen = document.getElementById('startScreen');
+  const overScreen = document.getElementById('overScreen');
+  const finalScoreEl = document.getElementById('finalScore');
+  const bestScoreLine = document.getElementById('bestScoreLine');
+  const zonesReachedLine = document.getElementById('zonesReachedLine');
+  const touchControls = document.getElementById('touchControls');
+
+  let width = container.clientWidth, height = container.clientHeight;
+
+  // =========================================================
+  //  SOUND ENGINE — all synthesized, no samples, per-theme timbres
+  // =========================================================
+  const SoundEngine = (function() {
+    let ctx = null;
+    let masterGain = null;
+    let muted = false;
+    let droneNodes = null;
+    let currentThemeIdx = -1;
+
+    function ensureCtx() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.85;
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+
+    function now() { return ctx.currentTime; }
+
+    // simple noise buffer, reused
+    let noiseBuffer = null;
+    function getNoiseBuffer() {
+      if (noiseBuffer) return noiseBuffer;
+      const len = ctx.sampleRate * 1.0;
+      noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i=0;i<len;i++) data[i] = Math.random()*2-1;
+      return noiseBuffer;
+    }
+
+    function makeNoiseSource() {
+      const src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer();
+      src.loop = true;
+      return src;
+    }
+
+    // ---- generic envelope helper ----
+    function env(param, t0, attack, decay, peak, sustain, release, dur) {
+      param.cancelScheduledValues(t0);
+      param.setValueAtTime(0.0001, t0);
+      param.linearRampToValueAtTime(peak, t0 + attack);
+      param.linearRampToValueAtTime(sustain, t0 + attack + decay);
+      param.setValueAtTime(sustain, t0 + dur - release);
+      param.linearRampToValueAtTime(0.0001, t0 + dur);
+    }
+
+    // =========== THEME SONIC PALETTES ===========
+    // Each theme defines: jump(), land(), dodge(), hit(), tick() [distance milestone], transition()
+    // Distinct synthesis approach per theme so they feel like different worlds.
+
+    function playCryoJump() {
+      // glassy ascending sine bell with high shimmer
+      const t0 = now();
+      const o1 = ctx.createOscillator(); o1.type = 'sine';
+      const o2 = ctx.createOscillator(); o2.type = 'sine';
+      const g = ctx.createGain();
+      o1.frequency.setValueAtTime(660, t0);
+      o1.frequency.exponentialRampToValueAtTime(1320, t0+0.18);
+      o2.frequency.setValueAtTime(990, t0);
+      o2.frequency.exponentialRampToValueAtTime(1980, t0+0.18);
+      o2Gain = ctx.createGain(); o2Gain.gain.value = 0.25;
+      env(g.gain, t0, 0.01, 0.05, 0.3, 0.12, 0.2, 0.32);
+      o1.connect(g); o2.connect(o2Gain); o2Gain.connect(g);
+      g.connect(masterGain);
+      o1.start(t0); o2.start(t0);
+      o1.stop(t0+0.35); o2.stop(t0+0.35);
+    }
+    function playCryoLand() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='highpass'; filt.frequency.value = 2500;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.02, 0.15, 0.0, 0.06, 0.08);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      src.start(t0); src.stop(t0+0.1);
+    }
+    function playCryoDodge() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(1400, t0);
+      o.frequency.exponentialRampToValueAtTime(2200, t0+0.08);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.005, 0.02, 0.14, 0.0, 0.08, 0.12);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.14);
+    }
+    function playCryoHit() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value = 900; filt.Q.value=1.5;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.05, 0.5, 0.1, 0.5, 0.6);
+      const o = ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(180, t0);
+      o.frequency.exponentialRampToValueAtTime(40, t0+0.5);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.35, 0.05, 0.45, 0.55);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.6);
+      o.start(t0); o.stop(t0+0.55);
+    }
+
+    function playEmberJump() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass';
+      filt.frequency.setValueAtTime(300, t0);
+      filt.frequency.exponentialRampToValueAtTime(1800, t0+0.15);
+      o.frequency.setValueAtTime(90, t0);
+      o.frequency.exponentialRampToValueAtTime(220, t0+0.18);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.01, 0.05, 0.28, 0.1, 0.18, 0.3);
+      o.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.32);
+    }
+    function playEmberLand() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 400;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.03, 0.3, 0.0, 0.1, 0.14);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      src.start(t0); src.stop(t0+0.16);
+    }
+    function playEmberDodge() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='square';
+      o.frequency.setValueAtTime(140, t0);
+      o.frequency.exponentialRampToValueAtTime(70, t0+0.1);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.002, 0.02, 0.18, 0.02, 0.09, 0.12);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.14);
+    }
+    function playEmberHit() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=600;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.08, 0.55, 0.15, 0.55, 0.65);
+      const o = ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(130, t0);
+      o.frequency.exponentialRampToValueAtTime(35, t0+0.55);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.4, 0.08, 0.5, 0.6);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.65);
+      o.start(t0); o.stop(t0+0.6);
+    }
+
+    function playVoidJump() {
+      const t0 = now();
+      const o1 = ctx.createOscillator(); o1.type='sine';
+      const o2 = ctx.createOscillator(); o2.type='sine';
+      o1.frequency.setValueAtTime(60, t0);
+      o1.frequency.exponentialRampToValueAtTime(140, t0+0.2);
+      o2.frequency.setValueAtTime(60.5, t0); // slight detune for beating
+      o2.frequency.exponentialRampToValueAtTime(141.5, t0+0.2);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.02, 0.08, 0.32, 0.15, 0.2, 0.35);
+      o1.connect(g); o2.connect(g); g.connect(masterGain);
+      o1.start(t0); o2.start(t0);
+      o1.stop(t0+0.38); o2.stop(t0+0.38);
+    }
+    function playVoidLand() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='square';
+      o.frequency.setValueAtTime(50, t0);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.02, 0.2, 0.0, 0.05, 0.08);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.09);
+    }
+    function playVoidDodge() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(300, t0);
+      o.frequency.exponentialRampToValueAtTime(30, t0+0.12);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.002, 0.02, 0.2, 0.0, 0.1, 0.14);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.15);
+    }
+    function playVoidHit() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=300; filt.Q.value=0.6;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.1, 0.5, 0.2, 0.6, 0.7);
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(90, t0);
+      o.frequency.exponentialRampToValueAtTime(20, t0+0.6);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.45, 0.1, 0.55, 0.65);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.7);
+      o.start(t0); o.stop(t0+0.65);
+    }
+
+    function playBloomJump() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(440, t0);
+      o.frequency.exponentialRampToValueAtTime(880, t0+0.14);
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 2000;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.008, 0.04, 0.26, 0.08, 0.22, 0.3);
+      o.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.32);
+    }
+    function playBloomLand() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(220, t0);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.002, 0.03, 0.18, 0.0, 0.08, 0.11);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.12);
+    }
+    function playBloomDodge() {
+      const t0 = now();
+      const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.setValueAtTime(520, t0);
+      o.frequency.exponentialRampToValueAtTime(780, t0+0.1);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.004, 0.02, 0.16, 0.02, 0.1, 0.14);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.15);
+    }
+    function playBloomHit() {
+      const t0 = now();
+      const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=500; filt.Q.value=1.2;
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.001, 0.06, 0.4, 0.12, 0.5, 0.6);
+      const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.setValueAtTime(160, t0);
+      o.frequency.exponentialRampToValueAtTime(45, t0+0.5);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.04, 0.3, 0.06, 0.45, 0.55);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.6);
+      o.start(t0); o.stop(t0+0.55);
+    }
+
+    const themeSounds = [
+      { jump: playCryoJump, land: playCryoLand, dodge: playCryoDodge, hit: playCryoHit, tickFreq: 1500, droneFreqs:[110, 220.5, 330] },
+      { jump: playEmberJump, land: playEmberLand, dodge: playEmberDodge, hit: playEmberHit, tickFreq: 700, droneFreqs:[65, 130.5, 97] },
+      { jump: playVoidJump, land: playVoidLand, dodge: playVoidDodge, hit: playVoidHit, tickFreq: 220, droneFreqs:[55, 55.7, 110] },
+      { jump: playBloomJump, land: playBloomLand, dodge: playBloomDodge, hit: playBloomHit, tickFreq: 1046, droneFreqs:[146, 220, 293] },
+    ];
+
+    function playTick(themeIdx) {
+      ensureCtx();
+      const t0 = now();
+      const cfg = themeSounds[themeIdx % themeSounds.length];
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(cfg.tickFreq, t0);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.002, 0.02, 0.12, 0.0, 0.15, 0.18);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+0.2);
+    }
+
+    function playTransition() {
+      ensureCtx();
+      const t0 = now();
+      // rising sweep + shimmer, theme-agnostic "portal" sound
+      const o = ctx.createOscillator(); o.type='sawtooth';
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.Q.value=4;
+      filt.frequency.setValueAtTime(200, t0);
+      filt.frequency.exponentialRampToValueAtTime(4000, t0+0.9);
+      o.frequency.setValueAtTime(80, t0);
+      o.frequency.exponentialRampToValueAtTime(320, t0+0.9);
+      const g = ctx.createGain();
+      env(g.gain, t0, 0.05, 0.2, 0.22, 0.15, 0.5, 1.0);
+      o.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0+1.0);
+
+      const src = makeNoiseSource();
+      const hf = ctx.createBiquadFilter(); hf.type='highpass'; hf.frequency.value=3000;
+      const ng = ctx.createGain();
+      env(ng.gain, t0, 0.1, 0.3, 0.08, 0.02, 0.6, 1.0);
+      src.connect(hf); hf.connect(ng); ng.connect(masterGain);
+      src.start(t0); src.stop(t0+1.0);
+    }
+
+    // ambient drone per theme — subtle, low, evolving
+    function stopDrone() {
+      if (droneNodes) {
+        const t0 = now();
+        droneNodes.gain.gain.cancelScheduledValues(t0);
+        droneNodes.gain.gain.linearRampToValueAtTime(0.0001, t0 + 0.6);
+        const nodesToStop = droneNodes.oscillators;
+        setTimeout(() => { nodesToStop.forEach(o => { try{o.stop();}catch(e){} }); }, 700);
+        droneNodes = null;
+      }
+    }
+    function startDrone(themeIdx) {
+      ensureCtx();
+      stopDrone();
+      const cfg = themeSounds[themeIdx % themeSounds.length];
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      gain.connect(masterGain);
+      const t0 = now();
+      gain.gain.linearRampToValueAtTime(0.05, t0 + 1.2);
+      const oscillators = cfg.droneFreqs.map((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = i === 0 ? 'sine' : 'triangle';
+        o.frequency.value = f;
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.05 + i*0.02;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = f * 0.004;
+        lfo.connect(lfoGain);
+        lfoGain.connect(o.frequency);
+        lfo.start(t0);
+        o.connect(gain);
+        o.start(t0);
+        return o;
+      });
+      droneNodes = { gain, oscillators };
+      currentThemeIdx = themeIdx;
+    }
+
+    function setMuted(m) {
+      muted = m;
+      if (masterGain) masterGain.gain.value = m ? 0 : 0.85;
+    }
+
+    return {
+      init() { ensureCtx(); },
+      jump(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].jump(); },
+      land(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].land(); },
+      dodge(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].dodge(); },
+      hit(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].hit(); },
+      tick(themeIdx) { playTick(themeIdx); },
+      transition() { playTransition(); },
+      startDrone(themeIdx) { startDrone(themeIdx); },
+      stopDrone() { stopDrone(); },
+      toggleMute() { setMuted(!muted); return muted; },
+      isMuted() { return muted; }
+    };
+  })();
+
+  // =========================================================
+  //  THEMES — visual + gameplay-flavor definitions
+  // =========================================================
+  const THEMES = [
+    {
+      name: 'CRYO FIELD',
+      bg: 0x060b16, fog: 0x060b16, fogDensity: 0.026,
+      floor: 0x0a1428, grid: 0x2a4d7a,
+      edge: 0x8fe3ff, accentA: 0xbfefff, accentB: 0x5ad1ff,
+      player: 0xdff7ff, ambient: 0x2a4d7a, ambientIntensity: 1.1,
+      light1: 0x8fe3ff, light2: 0x4d9fff,
+      obstacleA: 0x5ad1ff, obstacleB: 0xaad4ff,
+    },
+    {
+      name: 'EMBER WASTE',
+      bg: 0x140604, fog: 0x1a0603, fogDensity: 0.03,
+      floor: 0x220a05, grid: 0x6a2410,
+      edge: 0xff7a33, accentA: 0xffbf5e, accentB: 0xff4d2e,
+      player: 0xffd166, ambient: 0x6a2410, ambientIntensity: 1.0,
+      light1: 0xff7a33, light2: 0xff2e4d,
+      obstacleA: 0xff4d2e, obstacleB: 0xffa347,
+    },
+    {
+      name: 'THE VOID',
+      bg: 0x030308, fog: 0x030308, fogDensity: 0.033,
+      floor: 0x07060f, grid: 0x2a1a4d,
+      edge: 0xb14dff, accentA: 0x7a4dff, accentB: 0xff4de0,
+      player: 0xe0c9ff, ambient: 0x2a1a4d, ambientIntensity: 0.9,
+      light1: 0xb14dff, light2: 0xff4de0,
+      obstacleA: 0x7a4dff, obstacleB: 0xff4de0,
+    },
+    {
+      name: 'BIOLUME REEF',
+      bg: 0x02110c, fog: 0x021a12, fogDensity: 0.027,
+      floor: 0x03180f, grid: 0x1a5c3f,
+      edge: 0x4dffb0, accentA: 0xaaffdd, accentB: 0x2effc4,
+      player: 0xccffe8, ambient: 0x1a5c3f, ambientIntensity: 1.05,
+      light1: 0x4dffb0, light2: 0x2ee6ff,
+      obstacleA: 0x2effc4, obstacleB: 0x8cff4d,
+    },
+  ];
+  const ZONE_DISTANCE = 260; // distance per theme before transition
+
+  // ---------- Scene ----------
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(THEMES[0].bg);
+  scene.fog = new THREE.FogExp2(THEMES[0].fog, THEMES[0].fogDensity);
+
+  const camera = new THREE.PerspectiveCamera(65, width/height, 0.1, 200);
+  camera.position.set(0, 5.5, 9);
+  camera.lookAt(0, 0.5, -6);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.insertBefore(renderer.domElement, container.firstChild);
+
+  // ---------- Lighting ----------
+  const ambient = new THREE.AmbientLight(THEMES[0].ambient, THEMES[0].ambientIntensity);
+  scene.add(ambient);
+  const keyLight = new THREE.PointLight(THEMES[0].light1, 3, 40);
+  keyLight.position.set(0, 6, 4);
+  scene.add(keyLight);
+  const accentLight = new THREE.PointLight(THEMES[0].light2, 2, 30);
+  accentLight.position.set(-4, 3, -6);
+  scene.add(accentLight);
+
+  const LANE_X = [-2.2, 0, 2.2];
+
+  // ---------- Track ----------
+  const trackGroup = new THREE.Group();
+  scene.add(trackGroup);
+  const SEG_LEN = 6, SEG_COUNT = 14;
+  const segments = [];
+  const segMaterials = []; // keep refs for theme retint
+
+  function makeSegment(z) {
+    const g = new THREE.Group();
+    const floorMat = new THREE.MeshStandardMaterial({ color:THEMES[0].floor, roughness:0.85, metalness:0.2 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, SEG_LEN), floorMat);
+    floor.rotation.x = -Math.PI/2;
+    g.add(floor);
+
+    const gridMat = new THREE.MeshBasicMaterial({ color:THEMES[0].grid, wireframe:true, transparent:true, opacity:0.5 });
+    const grid = new THREE.Mesh(new THREE.PlaneGeometry(7.2, SEG_LEN, 6, 8), gridMat);
+    grid.rotation.x = -Math.PI/2;
+    grid.position.y = 0.01;
+    g.add(grid);
+
+    const edgeMat = new THREE.MeshStandardMaterial({ color:THEMES[0].edge, emissive:THEMES[0].edge, emissiveIntensity:2.2, roughness:0.3 });
+    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,SEG_LEN), edgeMat);
+    leftEdge.position.set(-3.6, 0.05, 0); g.add(leftEdge);
+    const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,SEG_LEN), edgeMat);
+    rightEdge.position.set(3.6, 0.05, 0); g.add(rightEdge);
+
+    const dashMat = new THREE.MeshStandardMaterial({ color:THEMES[0].grid, emissive:THEMES[0].grid, emissiveIntensity:1 });
+    [-1.1, 1.1].forEach(x => {
+      for (let i=0;i<3;i++) {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,0.8), dashMat);
+        dash.position.set(x, 0.02, -SEG_LEN/2 + i*2 + 0.5);
+        g.add(dash);
+      }
+    });
+
+    g.position.z = z;
+    trackGroup.add(g);
+    segMaterials.push({ floorMat, gridMat, edgeMat, dashMat });
+    return g;
+  }
+  for (let i=0;i<SEG_COUNT;i++) segments.push(makeSegment(-i*SEG_LEN));
+
+  // ---------- Player ----------
+  const playerGroup = new THREE.Group();
+  const playerMat = new THREE.MeshStandardMaterial({ color:THEMES[0].player, emissive:THEMES[0].player, emissiveIntensity:1.6, roughness:0.25, metalness:0.5 });
+  const playerMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), playerMat);
+  playerGroup.add(playerMesh);
+  const haloMat = new THREE.MeshBasicMaterial({ color:THEMES[0].player, transparent:true, opacity:0.18 });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), haloMat);
+  playerGroup.add(halo);
+  playerGroup.position.set(0, 0.42, 2);
+  scene.add(playerGroup);
+  const playerLight = new THREE.PointLight(THEMES[0].player, 2, 6);
+  playerGroup.add(playerLight);
+
+  // ---------- Trail ----------
+  const TRAIL_MAX = 20;
+  const trailMeshes = [];
+  for (let i=0;i<TRAIL_MAX;i++) {
+    const mat = new THREE.MeshBasicMaterial({ color:THEMES[0].player, transparent:true, opacity:0 });
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), mat);
+    m.visible = false;
+    scene.add(m);
+    trailMeshes.push({ mesh:m, life:0, mat });
+  }
+  let trailTimer = 0;
+
+  // ---------- Obstacles ----------
+  const obstaclePool = [];
+  function spawnObstacle(z) {
+    const theme = THEMES[state.themeIdx];
+    const group = new THREE.Group();
+    const type = Math.random();
+
+    if (type < 0.6) {
+      const blockedLanes = new Set();
+      const numBlocked = Math.random() < 0.55 ? 1 : 2;
+      while (blockedLanes.size < numBlocked) blockedLanes.add(Math.floor(Math.random()*3));
+      blockedLanes.forEach(laneIdx => {
+        const mat = new THREE.MeshStandardMaterial({ color:theme.obstacleA, emissive:theme.obstacleA, emissiveIntensity:1.3, roughness:0.35 });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 0.5), mat);
+        box.position.set(LANE_X[laneIdx], 0.55, 0);
+        box.userData.lane = laneIdx;
+        box.userData.jumpable = false;
+        group.add(box);
+      });
+    } else {
+      const mat = new THREE.MeshStandardMaterial({ color:theme.obstacleB, emissive:theme.obstacleB, emissiveIntensity:1.4, roughness:0.35 });
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.4, 0.5), mat);
+      bar.position.set(0, 0.35, 0);
+      bar.userData.lane = 'all';
+      bar.userData.jumpable = true;
+      group.add(bar);
+    }
+    group.position.z = z;
+    scene.add(group);
+    return { group, z, passed:false };
+  }
+
+  // ---------- State ----------
+  const state = {
+    running:false, lane:0, targetLane:0,
+    laneVel:0,           // smoothed lateral velocity for spring-based steering
+    velY:0, isGrounded:true,
+    speed:14, baseSpeed:14, distance:0, shake:0, nextSpawnZ:0,
+    themeIdx:0, zoneDistanceAtLastTransition:0,
+    inTransition:false, transitionT:0,
+    lastTickZone:0,
+    jumpBuffer:0, // input buffering: jump pressed slightly before landing still registers
+    coyote:0,     // coyote time: jump still works briefly after leaving ground
+  };
+  let best = 0;
+  let maxZoneReached = 0;
+
+  // ---------- Smooth input ----------
+  // Instead of instant target-lane snapping, we use spring/damped steering with buffering.
+  let steerAxis = 0; // -1..1 held input state for continuous smoothing (supports future analog input)
+
+  function steer(dir) {
+    if (!state.running) return;
+    const newTarget = Math.max(-1, Math.min(1, state.targetLane + dir));
+    if (newTarget !== state.targetLane) {
+      state.targetLane = newTarget;
+      SoundEngine.dodge(state.themeIdx);
+    }
+  }
+  function requestJump() {
+    if (!state.running) return;
+    state.jumpBuffer = 0.12; // buffer window in seconds
+  }
+
+  const pressedKeys = new Set();
+  window.addEventListener('keydown', (e) => {
+    if (pressedKeys.has(e.code)) return;
+    pressedKeys.add(e.code);
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') requestJump();
+  });
+  window.addEventListener('keyup', (e) => pressedKeys.delete(e.code));
+
+  document.getElementById('touchLeft').addEventListener('click', () => steer(-1));
+  document.getElementById('touchRight').addEventListener('click', () => steer(1));
+  document.getElementById('touchJump').addEventListener('click', () => requestJump());
+
+  // swipe support for mobile smoothness
+  let touchStartX = null, touchStartY = null, touchStartTime = 0;
+  container.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive:true });
+
+  // ---------- Theme application ----------
+  function applyThemeInstant(idx) {
+    const theme = THEMES[idx];
+    scene.background = new THREE.Color(theme.bg);
+    scene.fog.color = new THREE.Color(theme.fog);
+    scene.fog.density = theme.fogDensity;
+    ambient.color = new THREE.Color(theme.ambient);
+    ambient.intensity = theme.ambientIntensity;
+    keyLight.color = new THREE.Color(theme.light1);
+    accentLight.color = new THREE.Color(theme.light2);
+
+    segMaterials.forEach(m => {
+      m.floorMat.color.set(theme.floor);
+      m.gridMat.color.set(theme.grid);
+      m.edgeMat.color.set(theme.edge);
+      m.edgeMat.emissive.set(theme.edge);
+      m.dashMat.color.set(theme.grid);
+      m.dashMat.emissive.set(theme.grid);
+    });
+
+    playerMat.color.set(theme.player);
+    playerMat.emissive.set(theme.player);
+    haloMat.color.set(theme.player);
+    playerLight.color.set(theme.player);
+    trailMeshes.forEach(t => t.mat.color.set(theme.player));
+
+    zoneLabel.textContent = theme.name;
+    zoneLabel.classList.add('show');
+    setTimeout(() => zoneLabel.classList.remove('show'), 2600);
+
+    hud.style.color = '#' + theme.accentA.toString(16).padStart(6,'0');
+  }
+
+  function lerpColor(c1, c2, t) {
+    const a = new THREE.Color(c1), b = new THREE.Color(c2);
+    return a.lerp(b, t);
+  }
+
+  function applyThemeBlend(idxFrom, idxTo, t) {
+    const from = THEMES[idxFrom], to = THEMES[idxTo];
+    scene.background = lerpColor(from.bg, to.bg, t);
+    scene.fog.color = lerpColor(from.fog, to.fog, t);
+    scene.fog.density = THREE.MathUtils.lerp(from.fogDensity, to.fogDensity, t);
+    ambient.color = lerpColor(from.ambient, to.ambient, t);
+    ambient.intensity = THREE.MathUtils.lerp(from.ambientIntensity, to.ambientIntensity, t);
+    keyLight.color = lerpColor(from.light1, to.light1, t);
+    accentLight.color = lerpColor(from.light2, to.light2, t);
+
+    segMaterials.forEach(m => {
+      m.floorMat.color = lerpColor(from.floor, to.floor, t);
+      m.gridMat.color = lerpColor(from.grid, to.grid, t);
+      m.edgeMat.color = lerpColor(from.edge, to.edge, t);
+      m.edgeMat.emissive = lerpColor(from.edge, to.edge, t);
+      m.dashMat.color = lerpColor(from.grid, to.grid, t);
+      m.dashMat.emissive = lerpColor(from.grid, to.grid, t);
+    });
+
+    playerMat.color = lerpColor(from.player, to.player, t);
+    playerMat.emissive = lerpColor(from.player, to.player, t);
+    haloMat.color = lerpColor(from.player, to.player, t);
+    playerLight.color = lerpColor(from.player, to.player, t);
+    trailMeshes.forEach(tm => tm.mat.color = lerpColor(from.player, to.player, t));
+  }
+
+  // ---------- Reset ----------
+  function resetGame() {
+    state.running = true;
+    state.lane = 0; state.targetLane = 0; state.laneVel = 0;
+    state.velY = 0; state.isGrounded = true;
+    state.speed = state.baseSpeed; state.distance = 0; state.shake = 0;
+    state.themeIdx = 0; state.zoneDistanceAtLastTransition = 0;
+    state.inTransition = false; state.transitionT = 0;
+    state.lastTickZone = 0;
+    state.jumpBuffer = 0; state.coyote = 0;
+    maxZoneReached = 0;
+    playerGroup.position.set(0, 0.42, 2);
+    playerGroup.rotation.set(0,0,0);
+
+    applyThemeInstant(0);
+
+    obstaclePool.forEach(o => scene.remove(o.group));
+    obstaclePool.length = 0;
+    let z = -20;
+    for (let i=0;i<10;i++) { obstaclePool.push(spawnObstacle(z)); z -= 9 + Math.random()*5; }
+    state.nextSpawnZ = z;
+
+    hud.textContent = '0';
+    hud.style.display = 'block';
+    bestEl.style.display = 'block';
+    bestEl.textContent = 'BEST: ' + best;
+    muteBtn.style.display = 'flex';
+    zoneProgress.style.display = 'block';
+    overScreen.style.display = 'none';
+    touchControls.classList.add('active');
+
+    SoundEngine.init();
+    SoundEngine.startDrone(0);
+  }
+
+  // ---------- Collision ----------
+  function checkCollisions() {
+    const px = state.lane * 2.2;
+    const py = playerGroup.position.y;
+    const pz = playerGroup.position.z;
+    for (const o of obstaclePool) {
+      const oz = o.group.position.z;
+      if (Math.abs(oz - pz) < 0.55) {
+        for (const child of o.group.children) {
+          const worldX = child.position.x;
+          const lane = child.userData.lane;
+          const laneMatch = lane === 'all' || Math.abs(worldX - px) < 0.9;
+          if (!laneMatch) continue;
+          if (child.userData.jumpable) { if (py < 0.95) return true; }
+          else { if (py < 1.05) return true; }
+        }
+      }
+    }
+    return false;
+  }
+
+  function endGame() {
+    state.running = false;
+    state.shake = 0.4;
+    const finalScore = Math.floor(state.distance);
+    best = Math.max(best, finalScore);
+    finalScoreEl.textContent = finalScore;
+    bestScoreLine.textContent = 'Best: ' + best;
+    zonesReachedLine.textContent = 'Zones reached: ' + (maxZoneReached+1) + ' / ' + THEMES.length + '  (' + THEMES[maxZoneReached].name + ')';
+    overScreen.style.display = 'flex';
+    touchControls.classList.remove('active');
+    muteBtn.style.display = 'none';
+    zoneProgress.style.display = 'none';
+    SoundEngine.hit(state.themeIdx);
+    SoundEngine.stopDrone();
+  }
+
+  // ---------- Animation loop ----------
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    if (state.running) {
+      state.distance += state.speed * dt;
+      state.speed = state.baseSpeed + state.distance * 0.045;
+
+      // ---- SMOOTH STEERING: critically-damped spring toward target lane ----
+      const desiredX = state.targetLane * 2.2;
+      const currentX = state.lane * 2.2;
+      const stiffness = 46, damping = 11;
+      const accel = (desiredX - currentX) * stiffness - state.laneVel * damping;
+      state.laneVel += accel * dt;
+      const newX = currentX + state.laneVel * dt;
+      state.lane = newX / 2.2;
+      playerGroup.position.x = newX;
+
+      // lean into the turn, banking proportional to lateral velocity (smoother feel)
+      const bankTarget = THREE.MathUtils.clamp(-state.laneVel * 0.045, -0.5, 0.5);
+      playerGroup.rotation.z = THREE.MathUtils.lerp(playerGroup.rotation.z, bankTarget, Math.min(1, dt*8));
+
+      // ---- JUMP: buffered input + coyote time + eased arc ----
+      if (state.jumpBuffer > 0) state.jumpBuffer -= dt;
+      if (state.isGrounded) state.coyote = 0.1; else state.coyote -= dt;
+
+      if (state.jumpBuffer > 0 && state.coyote > 0) {
+        state.velY = 7.4;
+        state.isGrounded = false;
+        state.jumpBuffer = 0;
+        state.coyote = 0;
+        SoundEngine.jump(state.themeIdx);
+      }
+
+      const gravity = state.velY > 0 ? 16 : 22; // faster fall = snappier, floatier rise = smoother
+      state.velY -= gravity * dt;
+      playerGroup.position.y += state.velY * dt;
+      const wasGrounded = state.isGrounded;
+      if (playerGroup.position.y <= 0.42) {
+        playerGroup.position.y = 0.42;
+        if (state.velY < -1 && !wasGrounded) SoundEngine.land(state.themeIdx);
+        state.velY = 0;
+        state.isGrounded = true;
+      }
+
+      playerGroup.rotation.x -= dt*(2 + state.speed*0.15);
+
+      // ---- track scroll ----
+      segments.forEach(seg => { seg.position.z += state.speed*dt; if (seg.position.z > SEG_LEN) seg.position.z -= SEG_LEN*SEG_COUNT; });
+
+      obstaclePool.forEach(o => { o.group.position.z += state.speed*dt; });
+      obstaclePool.forEach(o => {
+        if (o.group.position.z > 8) {
+          scene.remove(o.group);
+          const newZ = state.nextSpawnZ;
+          state.nextSpawnZ -= 9 + Math.random()*5;
+          const fresh = spawnObstacle(newZ);
+          o.group = fresh.group; o.z = fresh.z; o.passed = false;
+        }
+      });
+
+      // ---- trail ----
+      trailTimer += dt;
+      if (trailTimer > 0.025) {
+        trailTimer = 0;
+        const t = trailMeshes.find(t => t.life <= 0);
+        if (t) { t.mesh.position.copy(playerGroup.position); t.mesh.visible = true; t.life = 0.4; }
+      }
+      trailMeshes.forEach(t => {
+        if (t.life > 0) {
+          t.life -= dt;
+          t.mesh.material.opacity = Math.max(0, t.life/0.4)*0.35;
+          t.mesh.scale.setScalar(0.6 + (0.4-t.life)*1.5);
+          if (t.life <= 0) t.mesh.visible = false;
+        }
+      });
+
+      // ---- zone / theme progression ----
+      const zoneProgress01 = (state.distance - state.zoneDistanceAtLastTransition) / ZONE_DISTANCE;
+      zoneProgress.style.width = Math.min(100, zoneProgress01*100) + '%';
+
+      if (!state.inTransition && zoneProgress01 >= 1 && state.themeIdx < THEMES.length - 1) {
+        state.inTransition = true;
+        state.transitionT = 0;
+        SoundEngine.transition();
+      }
+      if (state.inTransition) {
+        state.transitionT += dt / 1.0; // 1 second transition
+        const nextIdx = Math.min(state.themeIdx + 1, THEMES.length - 1);
+        applyThemeBlend(state.themeIdx, nextIdx, Math.min(1, state.transitionT));
+        state.shake = Math.max(state.shake, 0.06);
+        if (state.transitionT >= 1) {
+          state.themeIdx = nextIdx;
+          maxZoneReached = Math.max(maxZoneReached, state.themeIdx);
+          state.zoneDistanceAtLastTransition = state.distance;
+          state.inTransition = false;
+          applyThemeInstant(state.themeIdx);
+          SoundEngine.startDrone(state.themeIdx);
+        }
+      }
+
+      // milestone tick every 50 units
+      const zoneLocal = Math.floor(state.distance / 50);
+      if (zoneLocal !== state.lastTickZone) {
+        state.lastTickZone = zoneLocal;
+        SoundEngine.tick(state.themeIdx);
+      }
+
+      // ---- collisions ----
+      if (checkCollisions()) {
+        endGame();
+      } else {
+        hud.textContent = Math.floor(state.distance);
+      }
+
+      keyLight.position.x = playerGroup.position.x*0.5;
+    }
+
+    // ---- camera: smoother follow with slight look-ahead based on lane velocity ----
+    let camX = 0, camY = 5.5;
+    if (state.shake > 0) {
+      state.shake -= dt;
+      camX = (Math.random()-0.5)*state.shake*2;
+      camY = 5.5 + (Math.random()-0.5)*state.shake*2;
+    }
+    const lookAhead = state.running ? state.laneVel * 0.02 : 0;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerGroup.position.x*0.4 + camX + lookAhead, 0.06);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.1);
+    camera.lookAt(playerGroup.position.x*0.4, 0.8, playerGroup.position.z - 6);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    width = container.clientWidth; height = container.clientHeight;
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    startScreen.style.display = 'none';
+    resetGame();
+  });
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    resetGame();
+  });
+  muteBtn.addEventListener('click', () => {
+    const m = SoundEngine.toggleMute();
+    muteBtn.textContent = m ? '🔇' : '🔊';
+  });
+})();
+</script>
+</body>
+</html>
