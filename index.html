@@ -9,65 +9,121 @@
   #canvas-container { width:100vw; height:100vh; position:relative; user-select:none; }
   canvas { display:block; }
 
-  #hud { position:absolute; top:20px; left:50%; transform:translateX(-50%); color:#ffe14d; font-size:32px; font-weight:700; letter-spacing:2px;
-    text-shadow:0 0 12px rgba(255,225,77,.8), 0 0 30px rgba(255,225,77,.4); pointer-events:none; display:none; transition: color .6s, text-shadow .6s; }
-  #best { position:absolute; top:24px; right:24px; color:#4dd9ff; font-size:13px; letter-spacing:1.5px; opacity:.7; pointer-events:none; display:none; }
-  #zoneLabel { position:absolute; top:60px; left:50%; transform:translateX(-50%); font-size:12px; letter-spacing:4px; text-transform:uppercase;
+  #hud { position:absolute; top:18px; left:50%; transform:translateX(-50%); color:#ffe14d; font-size:22px; font-weight:700; letter-spacing:1px; white-space:nowrap;
+    text-shadow:0 0 12px rgba(255,225,77,.8), 0 0 30px rgba(255,225,77,.4); pointer-events:none; display:none; transition: color .6s; }
+  #comboLabel { position:absolute; top:52px; left:50%; transform:translateX(-50%); font-size:13px; letter-spacing:2px; color:#ff9f4d;
+    opacity:0; pointer-events:none; transition:opacity .3s; text-shadow:0 0 10px rgba(255,159,77,.8); }
+  #comboLabel.show { opacity:1; }
+  #best { position:absolute; top:20px; right:24px; color:#4dd9ff; font-size:12px; letter-spacing:1.5px; opacity:.75; pointer-events:none; display:none; text-align:right; line-height:1.6;}
+  #zoneLabel { position:absolute; top:78px; left:50%; transform:translateX(-50%); font-size:12px; letter-spacing:4px; text-transform:uppercase;
     color:#8899bb; opacity:0; pointer-events:none; transition: opacity .8s; }
-  #zoneLabel.show { opacity:0.85; }
-  #muteBtn { position:absolute; top:22px; left:24px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
-    background:rgba(255,255,255,.06); color:#cfe0ff; font-size:15px; display:none; align-items:center; justify-content:center; cursor:pointer; }
+  #zoneLabel.show { opacity:0.9; }
+  #muteBtn { position:absolute; top:18px; left:22px; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.06); color:#cfe0ff; font-size:14px; display:none; align-items:center; justify-content:center; cursor:pointer; z-index:5;}
+  #pauseBtn { position:absolute; top:18px; left:62px; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.06); color:#cfe0ff; font-size:14px; display:none; align-items:center; justify-content:center; cursor:pointer; z-index:5;}
 
-  #startScreen, #overScreen {
+  #powerupBar { position:absolute; bottom:44px; left:50%; transform:translateX(-50%); display:flex; gap:10px; pointer-events:none; }
+  .pu-icon { width:44px; height:44px; border-radius:10px; background:rgba(10,14,26,.7); border:1px solid rgba(255,255,255,.15);
+    display:flex; align-items:center; justify-content:center; font-size:20px; position:relative; opacity:0; transform:scale(.7); transition: opacity .2s, transform .2s; overflow:hidden;}
+  .pu-icon.active { opacity:1; transform:scale(1); }
+  .pu-icon .pu-fill { position:absolute; bottom:0; left:0; right:0; background:rgba(255,255,255,.22); height:0%; }
+
+  #startScreen, #overScreen, #levelSelectScreen, #pauseScreen, #zoneCard {
     position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    background:radial-gradient(ellipse at center, rgba(20,20,40,.4) 0%, rgba(5,6,12,.9) 70%);
-    text-align:center;
+    background:radial-gradient(ellipse at center, rgba(20,20,40,.4) 0%, rgba(5,6,12,.92) 70%);
+    text-align:center; z-index:10;
   }
-  #overScreen { display:none; background:rgba(5,6,12,.8); }
+  #overScreen, #levelSelectScreen, #pauseScreen, #zoneCard { display:none; }
+  #zoneCard { background:rgba(5,6,12,.55); z-index:8; pointer-events:none;}
 
-  .title { font-size:48px; font-weight:800; letter-spacing:6px; color:#fff; text-shadow:0 0 20px #4dd9ff, 0 0 50px rgba(77,217,255,.5); margin-bottom:8px; }
-  .subtitle { color:#8899bb; font-size:14px; letter-spacing:2px; margin-bottom:36px; text-transform:uppercase; }
-  .btn { padding:16px 48px; font-size:18px; font-weight:700; letter-spacing:2px; color:#05060c;
+  .title { font-size:44px; font-weight:800; letter-spacing:6px; color:#fff; text-shadow:0 0 20px #4dd9ff, 0 0 50px rgba(77,217,255,.5); margin-bottom:6px; }
+  .subtitle { color:#8899bb; font-size:13px; letter-spacing:2px; margin-bottom:30px; text-transform:uppercase; }
+  .btn { padding:15px 44px; font-size:16px; font-weight:700; letter-spacing:2px; color:#05060c;
     background:linear-gradient(135deg,#ffe14d,#ff9f4d); border:none; border-radius:999px; cursor:pointer;
-    box-shadow:0 0 30px rgba(255,225,77,.5); text-transform:uppercase; }
+    box-shadow:0 0 30px rgba(255,225,77,.5); text-transform:uppercase; margin:6px; }
   .btn.blue { background:linear-gradient(135deg,#4dd9ff,#4d7fff); box-shadow:0 0 30px rgba(77,217,255,.5); }
-  .hint { margin-top:32px; color:#556688; font-size:13px; line-height:1.8; }
+  .btn.ghost { background:transparent; color:#8899bb; box-shadow:none; border:1px solid rgba(255,255,255,.2); }
+  .btn:disabled { opacity:.35; cursor:not-allowed; filter:grayscale(1); box-shadow:none; }
+  .hint { margin-top:28px; color:#556688; font-size:12px; line-height:1.8; }
 
-  .overTitle { font-size:40px; font-weight:800; letter-spacing:4px; color:#ff3fa4; text-shadow:0 0 25px rgba(255,63,164,.7); margin-bottom:12px; }
-  .overScore { color:#fff; font-size:20px; margin-bottom:4px; letter-spacing:1px; }
+  .overTitle { font-size:38px; font-weight:800; letter-spacing:4px; color:#ff3fa4; text-shadow:0 0 25px rgba(255,63,164,.7); margin-bottom:10px; }
+  .overScore { color:#fff; font-size:19px; margin-bottom:4px; letter-spacing:1px; }
   .overScore b { color:#ffe14d; }
-  .overBest { color:#8899bb; font-size:14px; margin-bottom:28px; }
-  .zonesReached { color:#556688; font-size:12px; letter-spacing:1px; margin-bottom:24px; text-transform:uppercase; }
+  .overBest { color:#8899bb; font-size:13px; margin-bottom:20px; }
+  .zonesReached { color:#556688; font-size:11px; letter-spacing:1px; margin-bottom:20px; text-transform:uppercase; }
 
-  #touchControls { position:absolute; inset:0; display:none; }
+  #levelGrid { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; max-width:820px; margin-bottom:20px; }
+  .levelCard { width:150px; padding:16px 10px; border-radius:14px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.03);
+    cursor:pointer; transition: transform .15s, border-color .15s; }
+  .levelCard:hover:not(.locked) { transform:translateY(-4px); border-color:rgba(255,255,255,.4); }
+  .levelCard.locked { opacity:.35; cursor:not-allowed; }
+  .levelCard .planetDot { width:38px; height:38px; border-radius:50%; margin:0 auto 10px; }
+  .levelCard .lvName { color:#fff; font-size:14px; font-weight:700; letter-spacing:1px; margin-bottom:4px; }
+  .levelCard .lvSub { color:#7788aa; font-size:10px; letter-spacing:1px; margin-bottom:8px; text-transform:uppercase;}
+  .stars { font-size:13px; letter-spacing:2px; color:#333c55; }
+  .stars .lit { color:#ffe14d; text-shadow:0 0 8px rgba(255,225,77,.7); }
+
+  .zoneCardInner { background:rgba(8,10,20,.75); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:22px 36px; }
+  #zoneCardTitle { font-size:26px; font-weight:800; letter-spacing:5px; color:#fff; margin-bottom:4px; }
+  #zoneCardSub { font-size:11px; letter-spacing:3px; color:#8899bb; text-transform:uppercase; }
+
+  #touchControls { position:absolute; inset:0; display:none; z-index:3;}
   #touchControls div { flex:1; }
   #touchControls.active { display:flex; }
 
-  #zoneProgress { position:absolute; bottom:0; left:0; height:3px; background:linear-gradient(90deg,#4dd9ff,#ffe14d); width:0%;
-    transition: width .2s linear; display:none; box-shadow: 0 0 10px rgba(255,255,255,.5); }
+  #zoneProgressWrap { position:absolute; bottom:0; left:0; right:0; height:4px; background:rgba(255,255,255,.06); display:none; }
+  #zoneProgress { height:100%; background:linear-gradient(90deg,#4dd9ff,#ffe14d); width:0%;
+    transition: width .2s linear; box-shadow: 0 0 10px rgba(255,255,255,.5); }
+
+  #levelProgress { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:none; gap:5px; }
+  .lp-seg { width:34px; height:4px; border-radius:2px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .lp-seg .fill { height:100%; width:0%; background:#ffe14d; transition: width .2s linear; }
+  .lp-seg.done .fill { width:100% !important; background:#4dd9ff; }
 </style>
 </head>
 <body>
 <div id="canvas-container">
   <div id="muteBtn">🔊</div>
+  <div id="pauseBtn">❚❚</div>
   <div id="hud">0</div>
-  <div id="best">BEST: 0</div>
+  <div id="comboLabel">COMBO x1</div>
+  <div id="best">BEST 0</div>
   <div id="zoneLabel"></div>
-  <div id="zoneProgress"></div>
+  <div id="zoneProgressWrap"><div id="zoneProgress"></div></div>
+  <div id="levelProgress"></div>
+  <div id="powerupBar"></div>
+
+  <div id="zoneCard"><div class="zoneCardInner"><div id="zoneCardTitle"></div><div id="zoneCardSub"></div></div></div>
 
   <div id="startScreen">
     <div class="title">ORBIT RUNNER</div>
-    <div class="subtitle">Dodge · Jump · Survive · 4 Zones</div>
-    <button class="btn" id="startBtn">Start Run</button>
+    <div class="subtitle">A Journey Through Five Worlds</div>
+    <button class="btn" id="playBtn">Play</button>
     <div class="hint">← → or A / D to steer &nbsp;·&nbsp; Space / ↑ to jump<br/>(or tap left / right / center on mobile)</div>
   </div>
 
+  <div id="levelSelectScreen">
+    <div class="title" style="font-size:32px;">SELECT JOURNEY</div>
+    <div class="subtitle" style="margin-bottom:24px;">Each world holds Cryo · Ember · Void · Bloom</div>
+    <div id="levelGrid"></div>
+    <button class="btn ghost" id="backToStartBtn">Back</button>
+  </div>
+
+  <div id="pauseScreen">
+    <div class="title" style="font-size:32px;">PAUSED</div>
+    <button class="btn" id="resumeBtn">Resume</button>
+    <button class="btn ghost" id="quitBtn">Quit to Menu</button>
+  </div>
+
   <div id="overScreen">
-    <div class="overTitle">RUN OVER</div>
+    <div class="overTitle" id="overTitleText">RUN OVER</div>
     <div class="overScore">Distance: <b id="finalScore">0</b></div>
     <div class="overBest" id="bestScoreLine">Best: 0</div>
     <div class="zonesReached" id="zonesReachedLine"></div>
+    <div class="stars" id="starsLine" style="margin-bottom:20px;"></div>
     <button class="btn blue" id="retryBtn">Try Again</button>
+    <button class="btn ghost" id="menuBtn">Level Select</button>
   </div>
 
   <div id="touchControls">
@@ -82,28 +138,47 @@
 (function() {
   const container = document.getElementById('canvas-container');
   const hud = document.getElementById('hud');
+  const comboLabel = document.getElementById('comboLabel');
   const bestEl = document.getElementById('best');
   const zoneLabel = document.getElementById('zoneLabel');
+  const zoneProgressWrap = document.getElementById('zoneProgressWrap');
   const zoneProgress = document.getElementById('zoneProgress');
+  const levelProgressEl = document.getElementById('levelProgress');
   const muteBtn = document.getElementById('muteBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const powerupBar = document.getElementById('powerupBar');
+  const zoneCard = document.getElementById('zoneCard');
+  const zoneCardTitle = document.getElementById('zoneCardTitle');
+  const zoneCardSub = document.getElementById('zoneCardSub');
+
   const startScreen = document.getElementById('startScreen');
+  const levelSelectScreen = document.getElementById('levelSelectScreen');
+  const pauseScreen = document.getElementById('pauseScreen');
   const overScreen = document.getElementById('overScreen');
+  const overTitleText = document.getElementById('overTitleText');
   const finalScoreEl = document.getElementById('finalScore');
   const bestScoreLine = document.getElementById('bestScoreLine');
   const zonesReachedLine = document.getElementById('zonesReachedLine');
+  const starsLine = document.getElementById('starsLine');
+  const levelGrid = document.getElementById('levelGrid');
   const touchControls = document.getElementById('touchControls');
 
   let width = container.clientWidth, height = container.clientHeight;
 
   // =========================================================
-  //  SOUND ENGINE — all synthesized, no samples, per-theme timbres
+  //  PERSISTENCE (in-memory; per-session progress)
+  // =========================================================
+  const SAVE = {
+    unlockedLevel: 0, // index of highest unlocked level
+    bestDistance: {},  // levelIdx -> best distance
+    stars: {},         // levelIdx -> star count 0-3
+  };
+
+  // =========================================================
+  //  SOUND ENGINE — synthesized, per-world timbres
   // =========================================================
   const SoundEngine = (function() {
-    let ctx = null;
-    let masterGain = null;
-    let muted = false;
-    let droneNodes = null;
-    let currentThemeIdx = -1;
+    let ctx = null, masterGain = null, muted = false, droneNodes = null;
 
     function ensureCtx() {
       if (!ctx) {
@@ -114,10 +189,8 @@
       }
       if (ctx.state === 'suspended') ctx.resume();
     }
-
     function now() { return ctx.currentTime; }
 
-    // simple noise buffer, reused
     let noiseBuffer = null;
     function getNoiseBuffer() {
       if (noiseBuffer) return noiseBuffer;
@@ -127,15 +200,12 @@
       for (let i=0;i<len;i++) data[i] = Math.random()*2-1;
       return noiseBuffer;
     }
-
     function makeNoiseSource() {
       const src = ctx.createBufferSource();
       src.buffer = getNoiseBuffer();
       src.loop = true;
       return src;
     }
-
-    // ---- generic envelope helper ----
     function env(param, t0, attack, decay, peak, sustain, release, dur) {
       param.cancelScheduledValues(t0);
       param.setValueAtTime(0.0001, t0);
@@ -145,203 +215,175 @@
       param.linearRampToValueAtTime(0.0001, t0 + dur);
     }
 
-    // =========== THEME SONIC PALETTES ===========
-    // Each theme defines: jump(), land(), dodge(), hit(), tick() [distance milestone], transition()
-    // Distinct synthesis approach per theme so they feel like different worlds.
-
     function playCryoJump() {
-      // glassy ascending sine bell with high shimmer
-      const t0 = now();
-      const o1 = ctx.createOscillator(); o1.type = 'sine';
-      const o2 = ctx.createOscillator(); o2.type = 'sine';
-      const g = ctx.createGain();
-      o1.frequency.setValueAtTime(660, t0);
-      o1.frequency.exponentialRampToValueAtTime(1320, t0+0.18);
-      o2.frequency.setValueAtTime(990, t0);
-      o2.frequency.exponentialRampToValueAtTime(1980, t0+0.18);
-      o2Gain = ctx.createGain(); o2Gain.gain.value = 0.25;
-      env(g.gain, t0, 0.01, 0.05, 0.3, 0.12, 0.2, 0.32);
-      o1.connect(g); o2.connect(o2Gain); o2Gain.connect(g);
-      g.connect(masterGain);
-      o1.start(t0); o2.start(t0);
-      o1.stop(t0+0.35); o2.stop(t0+0.35);
-    }
-    function playCryoLand() {
-      const t0 = now();
-      const src = makeNoiseSource();
-      const filt = ctx.createBiquadFilter(); filt.type='highpass'; filt.frequency.value = 2500;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.02, 0.15, 0.0, 0.06, 0.08);
-      src.connect(filt); filt.connect(g); g.connect(masterGain);
-      src.start(t0); src.stop(t0+0.1);
-    }
-    function playCryoDodge() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type = 'triangle';
-      o.frequency.setValueAtTime(1400, t0);
-      o.frequency.exponentialRampToValueAtTime(2200, t0+0.08);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.005, 0.02, 0.14, 0.0, 0.08, 0.12);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.14);
-    }
-    function playCryoHit() {
-      const t0 = now();
-      const src = makeNoiseSource();
-      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value = 900; filt.Q.value=1.5;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.05, 0.5, 0.1, 0.5, 0.6);
-      const o = ctx.createOscillator(); o.type='sawtooth';
-      o.frequency.setValueAtTime(180, t0);
-      o.frequency.exponentialRampToValueAtTime(40, t0+0.5);
-      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.35, 0.05, 0.45, 0.55);
-      src.connect(filt); filt.connect(g); g.connect(masterGain);
-      o.connect(og); og.connect(masterGain);
-      src.start(t0); src.stop(t0+0.6);
-      o.start(t0); o.stop(t0+0.55);
-    }
-
-    function playEmberJump() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type = 'sawtooth';
-      const filt = ctx.createBiquadFilter(); filt.type='lowpass';
-      filt.frequency.setValueAtTime(300, t0);
-      filt.frequency.exponentialRampToValueAtTime(1800, t0+0.15);
-      o.frequency.setValueAtTime(90, t0);
-      o.frequency.exponentialRampToValueAtTime(220, t0+0.18);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.01, 0.05, 0.28, 0.1, 0.18, 0.3);
-      o.connect(filt); filt.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.32);
-    }
-    function playEmberLand() {
-      const t0 = now();
-      const src = makeNoiseSource();
-      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 400;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.03, 0.3, 0.0, 0.1, 0.14);
-      src.connect(filt); filt.connect(g); g.connect(masterGain);
-      src.start(t0); src.stop(t0+0.16);
-    }
-    function playEmberDodge() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='square';
-      o.frequency.setValueAtTime(140, t0);
-      o.frequency.exponentialRampToValueAtTime(70, t0+0.1);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.002, 0.02, 0.18, 0.02, 0.09, 0.12);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.14);
-    }
-    function playEmberHit() {
-      const t0 = now();
-      const src = makeNoiseSource();
-      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=600;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.08, 0.55, 0.15, 0.55, 0.65);
-      const o = ctx.createOscillator(); o.type='sawtooth';
-      o.frequency.setValueAtTime(130, t0);
-      o.frequency.exponentialRampToValueAtTime(35, t0+0.55);
-      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.4, 0.08, 0.5, 0.6);
-      src.connect(filt); filt.connect(g); g.connect(masterGain);
-      o.connect(og); og.connect(masterGain);
-      src.start(t0); src.stop(t0+0.65);
-      o.start(t0); o.stop(t0+0.6);
-    }
-
-    function playVoidJump() {
       const t0 = now();
       const o1 = ctx.createOscillator(); o1.type='sine';
       const o2 = ctx.createOscillator(); o2.type='sine';
-      o1.frequency.setValueAtTime(60, t0);
-      o1.frequency.exponentialRampToValueAtTime(140, t0+0.2);
-      o2.frequency.setValueAtTime(60.5, t0); // slight detune for beating
-      o2.frequency.exponentialRampToValueAtTime(141.5, t0+0.2);
       const g = ctx.createGain();
-      env(g.gain, t0, 0.02, 0.08, 0.32, 0.15, 0.2, 0.35);
+      o1.frequency.setValueAtTime(660, t0); o1.frequency.exponentialRampToValueAtTime(1320, t0+0.18);
+      o2.frequency.setValueAtTime(990, t0); o2.frequency.exponentialRampToValueAtTime(1980, t0+0.18);
+      const o2Gain = ctx.createGain(); o2Gain.gain.value = 0.25;
+      env(g.gain, t0, 0.01, 0.05, 0.3, 0.12, 0.2, 0.32);
+      o1.connect(g); o2.connect(o2Gain); o2Gain.connect(g); g.connect(masterGain);
+      o1.start(t0); o2.start(t0); o1.stop(t0+0.35); o2.stop(t0+0.35);
+    }
+    function playCryoLand() {
+      const t0 = now(); const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='highpass'; filt.frequency.value=2500;
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.02, 0.15, 0.0, 0.06, 0.08);
+      src.connect(filt); filt.connect(g); g.connect(masterGain); src.start(t0); src.stop(t0+0.1);
+    }
+    function playCryoDodge() {
+      const t0 = now(); const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.setValueAtTime(1400, t0); o.frequency.exponentialRampToValueAtTime(2200, t0+0.08);
+      const g = ctx.createGain(); env(g.gain, t0, 0.005, 0.02, 0.14, 0.0, 0.08, 0.12);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.14);
+    }
+    function playCryoHit() {
+      const t0 = now(); const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=900; filt.Q.value=1.5;
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.05, 0.5, 0.1, 0.5, 0.6);
+      const o = ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(40, t0+0.5);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.35, 0.05, 0.45, 0.55);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.6); o.start(t0); o.stop(t0+0.55);
+    }
+
+    function playEmberJump() {
+      const t0 = now(); const o = ctx.createOscillator(); o.type='sawtooth';
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass';
+      filt.frequency.setValueAtTime(300, t0); filt.frequency.exponentialRampToValueAtTime(1800, t0+0.15);
+      o.frequency.setValueAtTime(90, t0); o.frequency.exponentialRampToValueAtTime(220, t0+0.18);
+      const g = ctx.createGain(); env(g.gain, t0, 0.01, 0.05, 0.28, 0.1, 0.18, 0.3);
+      o.connect(filt); filt.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.32);
+    }
+    function playEmberLand() {
+      const t0 = now(); const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=400;
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.03, 0.3, 0.0, 0.1, 0.14);
+      src.connect(filt); filt.connect(g); g.connect(masterGain); src.start(t0); src.stop(t0+0.16);
+    }
+    function playEmberDodge() {
+      const t0 = now(); const o = ctx.createOscillator(); o.type='square';
+      o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(70, t0+0.1);
+      const g = ctx.createGain(); env(g.gain, t0, 0.002, 0.02, 0.18, 0.02, 0.09, 0.12);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.14);
+    }
+    function playEmberHit() {
+      const t0 = now(); const src = makeNoiseSource();
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=600;
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.08, 0.55, 0.15, 0.55, 0.65);
+      const o = ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(35, t0+0.55);
+      const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.4, 0.08, 0.5, 0.6);
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      o.connect(og); og.connect(masterGain);
+      src.start(t0); src.stop(t0+0.65); o.start(t0); o.stop(t0+0.6);
+    }
+
+    function playVoidJump() {
+      const t0 = now(); const o1 = ctx.createOscillator(); o1.type='sine';
+      const o2 = ctx.createOscillator(); o2.type='sine';
+      o1.frequency.setValueAtTime(60, t0); o1.frequency.exponentialRampToValueAtTime(140, t0+0.2);
+      o2.frequency.setValueAtTime(60.5, t0); o2.frequency.exponentialRampToValueAtTime(141.5, t0+0.2);
+      const g = ctx.createGain(); env(g.gain, t0, 0.02, 0.08, 0.32, 0.15, 0.2, 0.35);
       o1.connect(g); o2.connect(g); g.connect(masterGain);
-      o1.start(t0); o2.start(t0);
-      o1.stop(t0+0.38); o2.stop(t0+0.38);
+      o1.start(t0); o2.start(t0); o1.stop(t0+0.38); o2.stop(t0+0.38);
     }
     function playVoidLand() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='square';
+      const t0 = now(); const o = ctx.createOscillator(); o.type='square';
       o.frequency.setValueAtTime(50, t0);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.02, 0.2, 0.0, 0.05, 0.08);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.09);
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.02, 0.2, 0.0, 0.05, 0.08);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.09);
     }
     function playVoidDodge() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='sine';
-      o.frequency.setValueAtTime(300, t0);
-      o.frequency.exponentialRampToValueAtTime(30, t0+0.12);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.002, 0.02, 0.2, 0.0, 0.1, 0.14);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.15);
+      const t0 = now(); const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(300, t0); o.frequency.exponentialRampToValueAtTime(30, t0+0.12);
+      const g = ctx.createGain(); env(g.gain, t0, 0.002, 0.02, 0.2, 0.0, 0.1, 0.14);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.15);
     }
     function playVoidHit() {
-      const t0 = now();
-      const src = makeNoiseSource();
+      const t0 = now(); const src = makeNoiseSource();
       const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=300; filt.Q.value=0.6;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.1, 0.5, 0.2, 0.6, 0.7);
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.1, 0.5, 0.2, 0.6, 0.7);
       const o = ctx.createOscillator(); o.type='sine';
-      o.frequency.setValueAtTime(90, t0);
-      o.frequency.exponentialRampToValueAtTime(20, t0+0.6);
+      o.frequency.setValueAtTime(90, t0); o.frequency.exponentialRampToValueAtTime(20, t0+0.6);
       const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.05, 0.45, 0.1, 0.55, 0.65);
       src.connect(filt); filt.connect(g); g.connect(masterGain);
       o.connect(og); og.connect(masterGain);
-      src.start(t0); src.stop(t0+0.7);
-      o.start(t0); o.stop(t0+0.65);
+      src.start(t0); src.stop(t0+0.7); o.start(t0); o.stop(t0+0.65);
     }
 
     function playBloomJump() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='sine';
-      o.frequency.setValueAtTime(440, t0);
-      o.frequency.exponentialRampToValueAtTime(880, t0+0.14);
-      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 2000;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.008, 0.04, 0.26, 0.08, 0.22, 0.3);
-      o.connect(filt); filt.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.32);
+      const t0 = now(); const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(440, t0); o.frequency.exponentialRampToValueAtTime(880, t0+0.14);
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=2000;
+      const g = ctx.createGain(); env(g.gain, t0, 0.008, 0.04, 0.26, 0.08, 0.22, 0.3);
+      o.connect(filt); filt.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.32);
     }
     function playBloomLand() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='sine';
+      const t0 = now(); const o = ctx.createOscillator(); o.type='sine';
       o.frequency.setValueAtTime(220, t0);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.002, 0.03, 0.18, 0.0, 0.08, 0.11);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.12);
+      const g = ctx.createGain(); env(g.gain, t0, 0.002, 0.03, 0.18, 0.0, 0.08, 0.11);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.12);
     }
     function playBloomDodge() {
-      const t0 = now();
-      const o = ctx.createOscillator(); o.type='triangle';
-      o.frequency.setValueAtTime(520, t0);
-      o.frequency.exponentialRampToValueAtTime(780, t0+0.1);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.004, 0.02, 0.16, 0.02, 0.1, 0.14);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.15);
+      const t0 = now(); const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.setValueAtTime(520, t0); o.frequency.exponentialRampToValueAtTime(780, t0+0.1);
+      const g = ctx.createGain(); env(g.gain, t0, 0.004, 0.02, 0.16, 0.02, 0.1, 0.14);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.15);
     }
     function playBloomHit() {
-      const t0 = now();
-      const src = makeNoiseSource();
+      const t0 = now(); const src = makeNoiseSource();
       const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=500; filt.Q.value=1.2;
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.001, 0.06, 0.4, 0.12, 0.5, 0.6);
+      const g = ctx.createGain(); env(g.gain, t0, 0.001, 0.06, 0.4, 0.12, 0.5, 0.6);
       const o = ctx.createOscillator(); o.type='triangle';
-      o.frequency.setValueAtTime(160, t0);
-      o.frequency.exponentialRampToValueAtTime(45, t0+0.5);
+      o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(45, t0+0.5);
       const og = ctx.createGain(); env(og.gain, t0, 0.001, 0.04, 0.3, 0.06, 0.45, 0.55);
       src.connect(filt); filt.connect(g); g.connect(masterGain);
       o.connect(og); og.connect(masterGain);
-      src.start(t0); src.stop(t0+0.6);
-      o.start(t0); o.stop(t0+0.55);
+      src.start(t0); src.stop(t0+0.6); o.start(t0); o.stop(t0+0.55);
+    }
+
+    // ---- power-up / event sounds (world-agnostic, unique timbres) ----
+    function playPowerupCollect(kind) {
+      const t0 = now();
+      // ascending arpeggio, timbre varies slightly by kind via detune
+      const detune = { speed:0, jump:80, shield:-60, multi:120, magnet:-120, slow:-200 }[kind] || 0;
+      [0,1,2].forEach((i) => {
+        const o = ctx.createOscillator(); o.type = 'triangle';
+        const base = 520 + detune;
+        o.frequency.setValueAtTime(base * Math.pow(1.2, i), t0 + i*0.045);
+        const g = ctx.createGain();
+        env(g.gain, t0 + i*0.045, 0.003, 0.02, 0.18, 0.05, 0.12, 0.16);
+        o.connect(g); g.connect(masterGain);
+        o.start(t0+i*0.045); o.stop(t0+i*0.045+0.18);
+      });
+    }
+    function playPowerupExpire() {
+      const t0 = now(); const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.setValueAtTime(500, t0); o.frequency.exponentialRampToValueAtTime(200, t0+0.25);
+      const g = ctx.createGain(); env(g.gain, t0, 0.005, 0.05, 0.14, 0.03, 0.2, 0.28);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.3);
+    }
+    function playCombo(level) {
+      const t0 = now(); const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(700 + level*60, t0);
+      const g = ctx.createGain(); env(g.gain, t0, 0.002, 0.02, 0.15, 0.02, 0.1, 0.14);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.16);
+    }
+    function playLevelComplete() {
+      const t0 = now();
+      [0,1,2,3].forEach(i => {
+        const o = ctx.createOscillator(); o.type='sine';
+        o.frequency.setValueAtTime([523,659,784,1046][i], t0+i*0.13);
+        const g = ctx.createGain();
+        env(g.gain, t0+i*0.13, 0.01, 0.05, 0.22, 0.1, 0.3, 0.4);
+        o.connect(g); g.connect(masterGain);
+        o.start(t0+i*0.13); o.stop(t0+i*0.13+0.4);
+      });
     }
 
     const themeSounds = [
@@ -352,41 +394,25 @@
     ];
 
     function playTick(themeIdx) {
-      ensureCtx();
-      const t0 = now();
-      const cfg = themeSounds[themeIdx % themeSounds.length];
-      const o = ctx.createOscillator(); o.type='sine';
-      o.frequency.setValueAtTime(cfg.tickFreq, t0);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.002, 0.02, 0.12, 0.0, 0.15, 0.18);
-      o.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+0.2);
+      ensureCtx(); const t0 = now(); const cfg = themeSounds[themeIdx % themeSounds.length];
+      const o = ctx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(cfg.tickFreq, t0);
+      const g = ctx.createGain(); env(g.gain, t0, 0.002, 0.02, 0.12, 0.0, 0.15, 0.18);
+      o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+0.2);
     }
-
     function playTransition() {
-      ensureCtx();
-      const t0 = now();
-      // rising sweep + shimmer, theme-agnostic "portal" sound
+      ensureCtx(); const t0 = now();
       const o = ctx.createOscillator(); o.type='sawtooth';
       const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.Q.value=4;
-      filt.frequency.setValueAtTime(200, t0);
-      filt.frequency.exponentialRampToValueAtTime(4000, t0+0.9);
-      o.frequency.setValueAtTime(80, t0);
-      o.frequency.exponentialRampToValueAtTime(320, t0+0.9);
-      const g = ctx.createGain();
-      env(g.gain, t0, 0.05, 0.2, 0.22, 0.15, 0.5, 1.0);
-      o.connect(filt); filt.connect(g); g.connect(masterGain);
-      o.start(t0); o.stop(t0+1.0);
-
+      filt.frequency.setValueAtTime(200, t0); filt.frequency.exponentialRampToValueAtTime(4000, t0+0.9);
+      o.frequency.setValueAtTime(80, t0); o.frequency.exponentialRampToValueAtTime(320, t0+0.9);
+      const g = ctx.createGain(); env(g.gain, t0, 0.05, 0.2, 0.22, 0.15, 0.5, 1.0);
+      o.connect(filt); filt.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+1.0);
       const src = makeNoiseSource();
       const hf = ctx.createBiquadFilter(); hf.type='highpass'; hf.frequency.value=3000;
-      const ng = ctx.createGain();
-      env(ng.gain, t0, 0.1, 0.3, 0.08, 0.02, 0.6, 1.0);
-      src.connect(hf); hf.connect(ng); ng.connect(masterGain);
-      src.start(t0); src.stop(t0+1.0);
+      const ng = ctx.createGain(); env(ng.gain, t0, 0.1, 0.3, 0.08, 0.02, 0.6, 1.0);
+      src.connect(hf); hf.connect(ng); ng.connect(masterGain); src.start(t0); src.stop(t0+1.0);
     }
 
-    // ambient drone per theme — subtle, low, evolving
     function stopDrone() {
       if (droneNodes) {
         const t0 = now();
@@ -397,48 +423,40 @@
         droneNodes = null;
       }
     }
-    function startDrone(themeIdx) {
-      ensureCtx();
-      stopDrone();
+    function startDrone(themeIdx, intensity) {
+      ensureCtx(); stopDrone();
       const cfg = themeSounds[themeIdx % themeSounds.length];
-      const gain = ctx.createGain();
-      gain.gain.value = 0.0001;
-      gain.connect(masterGain);
+      const gain = ctx.createGain(); gain.gain.value = 0.0001; gain.connect(masterGain);
       const t0 = now();
-      gain.gain.linearRampToValueAtTime(0.05, t0 + 1.2);
+      gain.gain.linearRampToValueAtTime(0.045 * (intensity||1), t0 + 1.2);
       const oscillators = cfg.droneFreqs.map((f, i) => {
         const o = ctx.createOscillator();
         o.type = i === 0 ? 'sine' : 'triangle';
-        o.frequency.value = f;
-        const lfo = ctx.createOscillator();
-        lfo.frequency.value = 0.05 + i*0.02;
-        const lfoGain = ctx.createGain();
-        lfoGain.gain.value = f * 0.004;
-        lfo.connect(lfoGain);
-        lfoGain.connect(o.frequency);
-        lfo.start(t0);
-        o.connect(gain);
-        o.start(t0);
+        o.frequency.value = f * (intensity ? (1 + (intensity-1)*0.06) : 1);
+        const lfo = ctx.createOscillator(); lfo.frequency.value = 0.05 + i*0.02;
+        const lfoGain = ctx.createGain(); lfoGain.gain.value = f * 0.004;
+        lfo.connect(lfoGain); lfoGain.connect(o.frequency); lfo.start(t0);
+        o.connect(gain); o.start(t0);
         return o;
       });
       droneNodes = { gain, oscillators };
-      currentThemeIdx = themeIdx;
     }
 
-    function setMuted(m) {
-      muted = m;
-      if (masterGain) masterGain.gain.value = m ? 0 : 0.85;
-    }
+    function setMuted(m) { muted = m; if (masterGain) masterGain.gain.value = m ? 0 : 0.85; }
 
     return {
       init() { ensureCtx(); },
-      jump(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].jump(); },
-      land(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].land(); },
-      dodge(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].dodge(); },
-      hit(themeIdx) { ensureCtx(); themeSounds[themeIdx % themeSounds.length].hit(); },
+      jump(themeIdx) { ensureCtx(); themeSounds[themeIdx % 4].jump(); },
+      land(themeIdx) { ensureCtx(); themeSounds[themeIdx % 4].land(); },
+      dodge(themeIdx) { ensureCtx(); themeSounds[themeIdx % 4].dodge(); },
+      hit(themeIdx) { ensureCtx(); themeSounds[themeIdx % 4].hit(); },
       tick(themeIdx) { playTick(themeIdx); },
       transition() { playTransition(); },
-      startDrone(themeIdx) { startDrone(themeIdx); },
+      powerup(kind) { ensureCtx(); playPowerupCollect(kind); },
+      powerupExpire() { ensureCtx(); playPowerupExpire(); },
+      combo(level) { ensureCtx(); playCombo(level); },
+      levelComplete() { ensureCtx(); playLevelComplete(); },
+      startDrone(themeIdx, intensity) { startDrone(themeIdx, intensity); },
       stopDrone() { stopDrone(); },
       toggleMute() { setMuted(!muted); return muted; },
       isMuted() { return muted; }
@@ -446,134 +464,416 @@
   })();
 
   // =========================================================
-  //  THEMES — visual + gameplay-flavor definitions
+  //  WORLD BASE DEFINITIONS (Cryo/Ember/Void/Bloom identity)
   // =========================================================
-  const THEMES = [
+  const WORLD_BASE = ['CRYO', 'EMBER', 'VOID', 'BLOOM'];
+
+  // =========================================================
+  //  PLANETS (levels) — each redefines the 4 worlds with its own palette + difficulty
+  // =========================================================
+  const PLANETS = [
     {
-      name: 'CRYO FIELD',
-      bg: 0x060b16, fog: 0x060b16, fogDensity: 0.026,
-      floor: 0x0a1428, grid: 0x2a4d7a,
-      edge: 0x8fe3ff, accentA: 0xbfefff, accentB: 0x5ad1ff,
-      player: 0xdff7ff, ambient: 0x2a4d7a, ambientIntensity: 1.1,
-      light1: 0x8fe3ff, light2: 0x4d9fff,
-      obstacleA: 0x5ad1ff, obstacleB: 0xaad4ff,
+      key:'mercury', name:'MERCURY', color:0xb8b0a8, subtitle:'First Steps',
+      speedMul:1.0, finishDistance:2000, spawnGapMul:1.15, zoneDistance:500, particleDensity:0.6, hazardTier:1,
+      worlds: [
+        { name:'CRYO FIELD', bg:0x060b16, fog:0x060b16, fogDensity:0.02, floor:0x0a1428, grid:0x2a4d7a, edge:0x8fe3ff, accentA:0xbfefff, accentB:0x5ad1ff, player:0xdff7ff, ambient:0x2a4d7a, ambientIntensity:1.16, light1:0x8fe3ff, light2:0x4d9fff, obstacleA:0x5ad1ff, obstacleB:0xaad4ff, particle:0xbfefff, speedMul:1.0 },
+        { name:'EMBER WASTE', bg:0x140604, fog:0x1a0603, fogDensity:0.0222, floor:0x220a05, grid:0x6a2410, edge:0xff7a33, accentA:0xffbf5e, accentB:0xff4d2e, player:0xffd166, ambient:0x6a2410, ambientIntensity:1.04, light1:0xff7a33, light2:0xff2e4d, obstacleA:0xff4d2e, obstacleB:0xffa347, particle:0xffbf5e, speedMul:1.0 },
+        { name:'THE VOID', bg:0x030308, fog:0x030308, fogDensity:0.0238, floor:0x07060f, grid:0x2a1a4d, edge:0xb14dff, accentA:0x7a4dff, accentB:0xff4de0, player:0xe0c9ff, ambient:0x2a1a4d, ambientIntensity:0.96, light1:0xb14dff, light2:0xff4de0, obstacleA:0x7a4dff, obstacleB:0xff4de0, particle:0xb14dff, speedMul:1.15 },
+        { name:'BIOLUME REEF', bg:0x02110c, fog:0x021a12, fogDensity:0.0205, floor:0x03180f, grid:0x1a5c3f, edge:0x4dffb0, accentA:0xaaffdd, accentB:0x2effc4, player:0xccffe8, ambient:0x1a5c3f, ambientIntensity:1.11, light1:0x4dffb0, light2:0x2ee6ff, obstacleA:0x2effc4, obstacleB:0x8cff4d, particle:0x4dffb0, speedMul:1.32 },
+      ]
     },
     {
-      name: 'EMBER WASTE',
-      bg: 0x140604, fog: 0x1a0603, fogDensity: 0.03,
-      floor: 0x220a05, grid: 0x6a2410,
-      edge: 0xff7a33, accentA: 0xffbf5e, accentB: 0xff4d2e,
-      player: 0xffd166, ambient: 0x6a2410, ambientIntensity: 1.0,
-      light1: 0xff7a33, light2: 0xff2e4d,
-      obstacleA: 0xff4d2e, obstacleB: 0xffa347,
+      key:'venus', name:'VENUS', color:0xe8c07d, subtitle:'Rising Heat',
+      speedMul:1.3, finishDistance:4100, spawnGapMul:1.0, zoneDistance:1025, particleDensity:0.85, hazardTier:2,
+      worlds: [
+        { name:'CRYO SPIRE', bg:0x0a0f1e, fog:0x0a0f1e, fogDensity:0.0222, floor:0x101a34, grid:0x3d6ba8, edge:0x6fd8ff, accentA:0xcdeeff, accentB:0x3fb6ff, player:0xe8ffff, ambient:0x3d6ba8, ambientIntensity:1.2, light1:0x6fd8ff, light2:0x3f7fff, obstacleA:0x3fb6ff, obstacleB:0x9fdcff, particle:0xcdeeff, speedMul:1.0 },
+        { name:'EMBER FORGE', bg:0x1a0503, fog:0x220502, fogDensity:0.0244, floor:0x2c0c04, grid:0x8a2e0f, edge:0xff5a1f, accentA:0xffd27a, accentB:0xff2200, player:0xffcf5e, ambient:0x8a2e0f, ambientIntensity:1.11, light1:0xff5a1f, light2:0xff0033, obstacleA:0xff2200, obstacleB:0xff9433, particle:0xffd27a, speedMul:1.0 },
+        { name:'VOID RIFT', bg:0x040309, fog:0x040309, fogDensity:0.0265, floor:0x0a0714, grid:0x3d1f6a, edge:0xc35bff, accentA:0x9a5bff, accentB:0xff5bec, player:0xecd9ff, ambient:0x3d1f6a, ambientIntensity:1.0, light1:0xc35bff, light2:0xff5bec, obstacleA:0x9a5bff, obstacleB:0xff5bec, particle:0xc35bff, speedMul:1.15 },
+        { name:'BLOOM CANOPY', bg:0x02150e, fog:0x032015, fogDensity:0.0222, floor:0x041e13, grid:0x1f7a4f, edge:0x5bffbf, accentA:0xbfffe8, accentB:0x33ffcf, player:0xd9ffef, ambient:0x1f7a4f, ambientIntensity:1.16, light1:0x5bffbf, light2:0x33e0ff, obstacleA:0x33ffcf, obstacleB:0x9dff5b, particle:0xbfffe8, speedMul:1.32 },
+      ]
     },
     {
-      name: 'THE VOID',
-      bg: 0x030308, fog: 0x030308, fogDensity: 0.033,
-      floor: 0x07060f, grid: 0x2a1a4d,
-      edge: 0xb14dff, accentA: 0x7a4dff, accentB: 0xff4de0,
-      player: 0xe0c9ff, ambient: 0x2a1a4d, ambientIntensity: 0.9,
-      light1: 0xb14dff, light2: 0xff4de0,
-      obstacleA: 0x7a4dff, obstacleB: 0xff4de0,
+      key:'earth', name:'EARTH', color:0x5ea0e0, subtitle:'Home Ground',
+      speedMul:1.5, finishDistance:4300, spawnGapMul:0.92, zoneDistance:1075, particleDensity:1.0, hazardTier:3,
+      worlds: [
+        { name:'CRYO PEAKS', bg:0x0c1120, fog:0x0c1120, fogDensity:0.0233, floor:0x141f3d, grid:0x4a7fc0, edge:0x7fe0ff, accentA:0xd6f5ff, accentB:0x4fc3ff, player:0xf0ffff, ambient:0x4a7fc0, ambientIntensity:1.24, light1:0x7fe0ff, light2:0x4f8fff, obstacleA:0x4fc3ff, obstacleB:0xa7e8ff, particle:0xd6f5ff, speedMul:1.0 },
+        { name:'EMBER CANYON', bg:0x1e0704, fog:0x260804, fogDensity:0.0255, floor:0x330f05, grid:0xa03712, edge:0xff6a24, accentA:0xffdca0, accentB:0xff3300, player:0xffdd8a, ambient:0xa03712, ambientIntensity:1.16, light1:0xff6a24, light2:0xff1144, obstacleA:0xff3300, obstacleB:0xffaa44, particle:0xffdca0, speedMul:1.0 },
+        { name:'VOID EXPANSE', bg:0x05040c, fog:0x05040c, fogDensity:0.0276, floor:0x0c0918, grid:0x4a2680, edge:0xd06aff, accentA:0xaf6aff, accentB:0xff6af5, player:0xf2e2ff, ambient:0x4a2680, ambientIntensity:1.04, light1:0xd06aff, light2:0xff6af5, obstacleA:0xaf6aff, obstacleB:0xff6af5, particle:0xd06aff, speedMul:1.15 },
+        { name:'BLOOM DEPTHS', bg:0x02180f, fog:0x032518, fogDensity:0.0233, floor:0x052419, grid:0x268a58, edge:0x6affca, accentA:0xd0ffef, accentB:0x3dffd8, player:0xe6fff5, ambient:0x268a58, ambientIntensity:1.2, light1:0x6affca, light2:0x3de8ff, obstacleA:0x3dffd8, obstacleB:0xaeff6a, particle:0xd0ffef, speedMul:1.32 },
+      ]
     },
     {
-      name: 'BIOLUME REEF',
-      bg: 0x02110c, fog: 0x021a12, fogDensity: 0.027,
-      floor: 0x03180f, grid: 0x1a5c3f,
-      edge: 0x4dffb0, accentA: 0xaaffdd, accentB: 0x2effc4,
-      player: 0xccffe8, ambient: 0x1a5c3f, ambientIntensity: 1.05,
-      light1: 0x4dffb0, light2: 0x2ee6ff,
-      obstacleA: 0x2effc4, obstacleB: 0x8cff4d,
+      key:'mars', name:'MARS', color:0xd8623f, subtitle:'Red Horizon',
+      speedMul:1.2, finishDistance:3200, spawnGapMul:0.85, zoneDistance:800, particleDensity:1.15, hazardTier:4,
+      worlds: [
+        { name:'CRYO STORM', bg:0x0e0f22, fog:0x0e0f22, fogDensity:0.0255, floor:0x181c40, grid:0x5c7fd0, edge:0x8fefff, accentA:0xe0f8ff, accentB:0x5fd0ff, player:0xffffff, ambient:0x5c7fd0, ambientIntensity:1.31, light1:0x8fefff, light2:0x5f9fff, obstacleA:0x5fd0ff, obstacleB:0xb0efff, particle:0xe0f8ff, speedMul:1.0 },
+        { name:'EMBER CORE', bg:0x220502, fog:0x2c0602, fogDensity:0.0276, floor:0x3a0f04, grid:0xc23f10, edge:0xff7a1a, accentA:0xffe0a0, accentB:0xff2200, player:0xffe488, ambient:0xc23f10, ambientIntensity:1.2, light1:0xff7a1a, light2:0xff0a33, obstacleA:0xff2200, obstacleB:0xffb444, particle:0xffe0a0, speedMul:1.0 },
+        { name:'VOID MAELSTROM', bg:0x060310, fog:0x060310, fogDensity:0.0298, floor:0x0e081f, grid:0x5c2c96, edge:0xe07aff, accentA:0xc07aff, accentB:0xff7af8, player:0xf7e8ff, ambient:0x5c2c96, ambientIntensity:1.11, light1:0xe07aff, light2:0xff7af8, obstacleA:0xc07aff, obstacleB:0xff7af8, particle:0xe07aff, speedMul:1.15 },
+        { name:'BLOOM ABYSS', bg:0x021c10, fog:0x032a1a, fogDensity:0.0244, floor:0x062a1c, grid:0x2ea065, edge:0x7fffd4, accentA:0xdcffef, accentB:0x4bffe0, player:0xf0fff8, ambient:0x2ea065, ambientIntensity:1.24, light1:0x7fffd4, light2:0x4bf0ff, obstacleA:0x4bffe0, obstacleB:0xc0ff7f, particle:0xdcffef, speedMul:1.32 },
+      ]
+    },
+    {
+      key:'jupiter', name:'JUPITER', color:0xe0a868, subtitle:'The Final Journey',
+      speedMul:2.0, finishDistance:6000, spawnGapMul:0.78, zoneDistance:1500, particleDensity:1.4, hazardTier:5,
+      worlds: [
+        { name:'CRYO ZENITH', bg:0x10122a, fog:0x10122a, fogDensity:0.0276, floor:0x1c2050, grid:0x6f93e0, edge:0xa0f7ff, accentA:0xf0fdff, accentB:0x74e0ff, player:0xffffff, ambient:0x6f93e0, ambientIntensity:1.36, light1:0xa0f7ff, light2:0x74a8ff, obstacleA:0x74e0ff, obstacleB:0xc4f7ff, particle:0xf0fdff, speedMul:1.0 },
+        { name:'EMBER SOVEREIGN', bg:0x280602, fog:0x330702, fogDensity:0.0298, floor:0x421104, grid:0xe0480f, edge:0xff8a1f, accentA:0xffedb0, accentB:0xff2a00, player:0xffedA0, ambient:0xe0480f, ambientIntensity:1.24, light1:0xff8a1f, light2:0xff0a3d, obstacleA:0xff2a00, obstacleB:0xffc255, particle:0xffedb0, speedMul:1.0 },
+        { name:'VOID INFINITE', bg:0x07040f, fog:0x07040f, fogDensity:0.032, floor:0x120a26, grid:0x7331b0, edge:0xf08cff, accentA:0xd08cff, accentB:0xff8cfb, player:0xfff0ff, ambient:0x7331b0, ambientIntensity:1.16, light1:0xf08cff, light2:0xff8cfb, obstacleA:0xd08cff, obstacleB:0xff8cfb, particle:0xf08cff, speedMul:1.15 },
+        { name:'BLOOM ETERNAL', bg:0x012014, fog:0x02301e, fogDensity:0.0255, floor:0x073320, grid:0x35b878, edge:0x8fffe0, accentA:0xecfff7, accentB:0x5cffe8, player:0xffffff, ambient:0x35b878, ambientIntensity:1.31, light1:0x8fffe0, light2:0x5cf5ff, obstacleA:0x5cffe8, obstacleB:0xd0ff8f, particle:0xecfff7, speedMul:1.32 },
+      ]
+    },
+    {
+      key:'infinite', name:'INFINITE', color:0x8fe3ff, subtitle:'Endless Run', isInfinite:true,
+      speedMul:1.0, finishDistance:Infinity, spawnGapMul:1.15, zoneDistance:260, particleDensity:0.6, hazardTier:3,
+      worlds: [
+        { name:'CRYO FIELD', bg:0x060b16, fog:0x060b16, fogDensity:0.02, floor:0x0a1428, grid:0x2a4d7a, edge:0x8fe3ff, accentA:0xbfefff, accentB:0x5ad1ff, player:0xdff7ff, ambient:0x2a4d7a, ambientIntensity:1.16, light1:0x8fe3ff, light2:0x4d9fff, obstacleA:0x5ad1ff, obstacleB:0xaad4ff, particle:0xbfefff, speedMul:1.0 },
+        { name:'EMBER WASTE', bg:0x140604, fog:0x1a0603, fogDensity:0.0222, floor:0x220a05, grid:0x6a2410, edge:0xff7a33, accentA:0xffbf5e, accentB:0xff4d2e, player:0xffd166, ambient:0x6a2410, ambientIntensity:1.04, light1:0xff7a33, light2:0xff2e4d, obstacleA:0xff4d2e, obstacleB:0xffa347, particle:0xffbf5e, speedMul:1.0 },
+        { name:'THE VOID', bg:0x030308, fog:0x030308, fogDensity:0.0238, floor:0x07060f, grid:0x2a1a4d, edge:0xb14dff, accentA:0x7a4dff, accentB:0xff4de0, player:0xe0c9ff, ambient:0x2a1a4d, ambientIntensity:0.96, light1:0xb14dff, light2:0xff4de0, obstacleA:0x7a4dff, obstacleB:0xff4de0, particle:0xb14dff, speedMul:1.15 },
+        { name:'BIOLUME REEF', bg:0x02110c, fog:0x021a12, fogDensity:0.0205, floor:0x03180f, grid:0x1a5c3f, edge:0x4dffb0, accentA:0xaaffdd, accentB:0x2effc4, player:0xccffe8, ambient:0x1a5c3f, ambientIntensity:1.11, light1:0x4dffb0, light2:0x2ee6ff, obstacleA:0x2effc4, obstacleB:0x8cff4d, particle:0x4dffb0, speedMul:1.32 },
+      ]
     },
   ];
-  const ZONE_DISTANCE = 260; // distance per theme before transition
+
+  const LANE_X = [-2.2, 0, 2.2];
+
+  // =========================================================
+  //  FAIR PATTERN LIBRARY
+  //  Every pattern below guarantees at least one clear path.
+  //  Patterns are chosen (not randomly assembled) so combos never
+  //  create an impossible situation. Higher hazardTier unlocks more
+  //  pattern variety but never removes the guaranteed-safe lane/timing.
+  // =========================================================
+  // Obstacle piece descriptor kinds:
+  //  'block'    - lane blocker box, must be in a different lane (dodge)
+  //  'bar'      - full width low bar, must jump
+  //  'highbar'  - full width bar that requires being grounded (duck n/a -> here means DON'T jump, must stay under speed... 
+  //               simplified as: appears above head height, safe to pass under while grounded, but blocks a jump)
+  //  'laser'    - thin full-width laser at head height, telegraphed, must be grounded when it fires
+  //  'swing'    - pendulum obstacle sweeping across lanes, timed gap
+  //  'slide'    - wall sliding in from one side, leaves guaranteed gap lane(s)
+  //  'collapse' - platform tile that disappears, must not be in that lane
+  //  'rotator'  - rotating bar across 2 lanes, one lane always safe, timed
+  //
+  // Each pattern = list of { z(relative offset), pieces:[...] }
+  // A pattern always leaves >=1 lane traversable at ground level for 'block' rows,
+  // and jump/duck timing always has a valid window (verified by construction below).
+
+  function pattern_singleBlock(hazardTier) {
+    const openLane = Math.floor(Math.random()*3);
+    const blocked = [0,1,2].filter(l => l !== openLane);
+    const numBlocked = hazardTier >= 2 && Math.random() < 0.5 ? 2 : 1;
+    const chosenBlocked = blocked.slice(0, numBlocked);
+    return { pieces: chosenBlocked.map(l => ({ kind:'block', lane:l })) };
+  }
+  function pattern_jumpBar() {
+    return { pieces:[{ kind:'bar', lane:'all' }] };
+  }
+  function pattern_laser() {
+    // telegraphed laser: must be grounded (already default state) — always beatable, just needs to not be jumping into it
+    return { pieces:[{ kind:'laser', lane:'all' }] };
+  }
+  function pattern_slideWall() {
+    // wall slides in from left or right, leaves the far side + sometimes center open
+    const fromLeft = Math.random() < 0.5;
+    const openLanes = fromLeft ? [1,2] : [0,1];
+    // guarantee: pick ONE definite open lane, wall covers the rest
+    const guaranteedOpen = openLanes[Math.floor(Math.random()*openLanes.length)];
+    const coveredLanes = [0,1,2].filter(l => l !== guaranteedOpen);
+    return { pieces:[{ kind:'slide', lane:'multi', from: fromLeft?'left':'right', covered: coveredLanes, open: guaranteedOpen }] };
+  }
+  function pattern_collapse() {
+    const safeLane = Math.floor(Math.random()*3);
+    const collapsing = [0,1,2].filter(l => l !== safeLane);
+    // only collapse one of the two remaining, always leave 2 safe lanes minimum
+    const pick = collapsing[Math.floor(Math.random()*collapsing.length)];
+    return { pieces:[{ kind:'collapse', lane:pick }] };
+  }
+  function pattern_swing() {
+    // pendulum sweeps between two side lanes, center always safe at its extremes;
+    // we simplify fairness by making it occupy only ONE lane at a time via phase, telegraphed
+    const restLane = 1; // center safe zone conceptually; visualized as swinging prop, hitbox only near apex
+    return { pieces:[{ kind:'swing', lane:'sweep' }] };
+  }
+  function pattern_rotator(hazardTier) {
+    // rotating bar spans 2 adjacent lanes at a time, rotates over time; 3rd lane always clear at any instant
+    const pairStart = Math.floor(Math.random()*2); // 0 => lanes(0,1), 1 => lanes(1,2)
+    return { pieces:[{ kind:'rotator', lane:'rot', pair: pairStart }] };
+  }
+  function pattern_doubleBar() {
+    // a jump bar immediately followed (short gap) by a low block row — tests rhythm but always fair:
+    // spacing is speed-scaled at spawn time so reaction window is guaranteed
+    return { pieces:[{ kind:'bar', lane:'all' }], follow: { kind:'block', pickOpen:true } };
+  }
+  function pattern_powerBlock(hazardTier) {
+    // side blocks with a power-up floating in the guaranteed-open lane (rewards good lane discipline)
+    const openLane = Math.floor(Math.random()*3);
+    const blocked = [0,1,2].filter(l => l !== openLane);
+    const numBlocked = 1;
+    return { pieces: blocked.slice(0,numBlocked).map(l => ({kind:'block', lane:l})), rewardLane: openLane };
+  }
+
+  function getPatternPool(hazardTier) {
+    const pool = [pattern_singleBlock, pattern_jumpBar, pattern_powerBlock];
+    if (hazardTier >= 2) pool.push(pattern_collapse, pattern_slideWall);
+    if (hazardTier >= 3) pool.push(pattern_laser, pattern_swing);
+    if (hazardTier >= 4) pool.push(pattern_rotator, pattern_doubleBar);
+    if (hazardTier >= 5) pool.push(pattern_rotator, pattern_slideWall, pattern_laser);
+    return pool;
+  }
+
+  // Fairness: classify what state a pattern REQUIRES the player to be in on arrival,
+  // and what state it LEAVES the player in shortly after. A pattern that requires
+  // "grounded" can never be picked immediately after one that forces the player
+  // to still be airborne (or vice-versa with insufficient recovery room).
+  const PATTERN_REQUIRES = new Map([
+    [pattern_jumpBar, 'grounded-on-arrival'],   // must be grounded to time the jump
+    [pattern_laser, 'grounded-on-arrival'],     // must be grounded (laser is dangerous only if airborne)
+    [pattern_doubleBar, 'grounded-on-arrival'],
+    [pattern_singleBlock, 'any'],
+    [pattern_powerBlock, 'any'],
+    [pattern_collapse, 'any'],
+    [pattern_slideWall, 'any'],
+    [pattern_swing, 'any'],
+    [pattern_rotator, 'any'],
+  ]);
+  const PATTERN_FORCES_AIRBORNE = new Set([pattern_jumpBar, pattern_doubleBar]); // player is likely still airborne right after clearing these
+
+  function pickFairPattern(pool, lastPatternFn) {
+    // filter out choices that would create an unfair back-to-back sequence
+    let candidates = pool;
+    if (lastPatternFn && PATTERN_FORCES_AIRBORNE.has(lastPatternFn)) {
+      candidates = pool.filter(fn => PATTERN_REQUIRES.get(fn) !== 'grounded-on-arrival');
+      if (candidates.length === 0) candidates = pool; // safety net, should never trigger given pool composition
+    }
+    return candidates[Math.floor(Math.random()*candidates.length)];
+  }
+
+  // =========================================================
+  //  POWER-UPS
+  // =========================================================
+  const POWERUP_TYPES = [
+    { kind:'speed',  label:'SPEED BOOST',   icon:'⚡', color:0xffe14d, duration:5 },
+    { kind:'jump',   label:'HIGH JUMP',     icon:'⬆',  color:0x4dd9ff, duration:6 },
+    { kind:'shield', label:'SHIELD',        icon:'🛡', color:0x5affa0, duration:7 },
+    { kind:'multi',  label:'SCORE x2',      icon:'✦',  color:0xff9f4d, duration:8 },
+    { kind:'magnet', label:'MAGNET',        icon:'◎',  color:0xd06aff, duration:7 },
+    { kind:'slow',   label:'SLOW-MO',       icon:'⏱',  color:0x6affe0, duration:4 },
+  ];
 
   // ---------- Scene ----------
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(THEMES[0].bg);
-  scene.fog = new THREE.FogExp2(THEMES[0].fog, THEMES[0].fogDensity);
+  scene.background = new THREE.Color(0x05060c);
+  scene.fog = new THREE.FogExp2(0x05060c, 0.026);
 
-  const camera = new THREE.PerspectiveCamera(65, width/height, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(62, width/height, 0.1, 260);
   camera.position.set(0, 5.5, 9);
   camera.lookAt(0, 0.5, -6);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference:'high-performance' });
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = false; // keep cheap; emissive-driven look instead
   container.insertBefore(renderer.domElement, container.firstChild);
 
   // ---------- Lighting ----------
-  const ambient = new THREE.AmbientLight(THEMES[0].ambient, THEMES[0].ambientIntensity);
+  // Matches the proven v2 setup: darkness + ambient + two strong colored point lights.
+  // No hemisphere/rim lights — those flattened the contrast that makes the neon look pop.
+  const ambient = new THREE.AmbientLight(0x2a4d7a, 1.1);
   scene.add(ambient);
-  const keyLight = new THREE.PointLight(THEMES[0].light1, 3, 40);
+  const keyLight = new THREE.PointLight(0x8fe3ff, 3.0, 42);
   keyLight.position.set(0, 6, 4);
   scene.add(keyLight);
-  const accentLight = new THREE.PointLight(THEMES[0].light2, 2, 30);
+  const accentLight = new THREE.PointLight(0x4d9fff, 2.0, 30);
   accentLight.position.set(-4, 3, -6);
   scene.add(accentLight);
-
-  const LANE_X = [-2.2, 0, 2.2];
 
   // ---------- Track ----------
   const trackGroup = new THREE.Group();
   scene.add(trackGroup);
-  const SEG_LEN = 6, SEG_COUNT = 14;
+  const SEG_LEN = 6, SEG_COUNT = 16;
   const segments = [];
-  const segMaterials = []; // keep refs for theme retint
+  const segMaterials = [];
+  const segDecor = []; // per-segment decorative meshes for "environmental detail"
 
   function makeSegment(z) {
     const g = new THREE.Group();
-    const floorMat = new THREE.MeshStandardMaterial({ color:THEMES[0].floor, roughness:0.85, metalness:0.2 });
+    const floorMat = new THREE.MeshStandardMaterial({ color:0x0a1428, roughness:0.75, metalness:0.3 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, SEG_LEN), floorMat);
     floor.rotation.x = -Math.PI/2;
     g.add(floor);
 
-    const gridMat = new THREE.MeshBasicMaterial({ color:THEMES[0].grid, wireframe:true, transparent:true, opacity:0.5 });
+    const gridMat = new THREE.MeshBasicMaterial({ color:0x2a4d7a, wireframe:true, transparent:true, opacity:0.45 });
     const grid = new THREE.Mesh(new THREE.PlaneGeometry(7.2, SEG_LEN, 6, 8), gridMat);
     grid.rotation.x = -Math.PI/2;
     grid.position.y = 0.01;
     g.add(grid);
 
-    const edgeMat = new THREE.MeshStandardMaterial({ color:THEMES[0].edge, emissive:THEMES[0].edge, emissiveIntensity:2.2, roughness:0.3 });
-    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,SEG_LEN), edgeMat);
-    leftEdge.position.set(-3.6, 0.05, 0); g.add(leftEdge);
-    const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,SEG_LEN), edgeMat);
-    rightEdge.position.set(3.6, 0.05, 0); g.add(rightEdge);
+    const edgeMat = new THREE.MeshStandardMaterial({ color:0x8fe3ff, emissive:0x8fe3ff, emissiveIntensity:2.4, roughness:0.25 });
+    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,SEG_LEN), edgeMat);
+    leftEdge.position.set(-3.6, 0.06, 0); g.add(leftEdge);
+    const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,SEG_LEN), edgeMat);
+    rightEdge.position.set(3.6, 0.06, 0); g.add(rightEdge);
 
-    const dashMat = new THREE.MeshStandardMaterial({ color:THEMES[0].grid, emissive:THEMES[0].grid, emissiveIntensity:1 });
+    // secondary under-glow strip (adds depth to lighting)
+    const glowStripMat = new THREE.MeshBasicMaterial({ color:0x8fe3ff, transparent:true, opacity:0.12 });
+    const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(8.4, SEG_LEN), glowStripMat);
+    glowStrip.rotation.x = -Math.PI/2;
+    glowStrip.position.y = -0.02;
+    g.add(glowStrip);
+
+    const dashMat = new THREE.MeshStandardMaterial({ color:0x2a4d7a, emissive:0x2a4d7a, emissiveIntensity:1.2 });
     [-1.1, 1.1].forEach(x => {
       for (let i=0;i<3;i++) {
-        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,0.8), dashMat);
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.02,0.8), dashMat);
         dash.position.set(x, 0.02, -SEG_LEN/2 + i*2 + 0.5);
         g.add(dash);
       }
     });
 
+    // environmental decor: floating background shards, spires, orbs — varies per segment for "alive" feeling
+    const decorMat = new THREE.MeshStandardMaterial({ color:0x8fe3ff, emissive:0x8fe3ff, emissiveIntensity:1.0, roughness:0.4, transparent:true, opacity:0.55 });
+    const decorMeshes = [];
+    const decorCount = 2 + Math.floor(Math.random()*2);
+    for (let i=0;i<decorCount;i++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const shape = Math.random();
+      let geo;
+      if (shape < 0.4) geo = new THREE.OctahedronGeometry(0.3 + Math.random()*0.5, 0);
+      else if (shape < 0.7) geo = new THREE.ConeGeometry(0.25+Math.random()*0.3, 1+Math.random()*1.5, 4);
+      else geo = new THREE.TetrahedronGeometry(0.35+Math.random()*0.4, 0);
+      const mesh = new THREE.Mesh(geo, decorMat);
+      mesh.position.set(side*(4.5+Math.random()*3), Math.random()*2.5, (Math.random()-0.5)*SEG_LEN);
+      mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+      mesh.userData.spin = (Math.random()-0.5)*0.5;
+      mesh.userData.bobPhase = Math.random()*Math.PI*2;
+      mesh.userData.baseY = mesh.position.y;
+      g.add(mesh);
+      decorMeshes.push(mesh);
+    }
+
     g.position.z = z;
     trackGroup.add(g);
-    segMaterials.push({ floorMat, gridMat, edgeMat, dashMat });
+    segMaterials.push({ floorMat, gridMat, edgeMat, dashMat, glowStripMat, decorMat });
+    segDecor.push(decorMeshes);
     return g;
   }
   for (let i=0;i<SEG_COUNT;i++) segments.push(makeSegment(-i*SEG_LEN));
 
+  // ---------- Ambient particles (atmosphere) ----------
+  const PARTICLE_COUNT = 140;
+  const particleGeo = new THREE.BufferGeometry();
+  const particlePositions = new Float32Array(PARTICLE_COUNT*3);
+  for (let i=0;i<PARTICLE_COUNT;i++) {
+    particlePositions[i*3] = (Math.random()-0.5)*16;
+    particlePositions[i*3+1] = Math.random()*8;
+    particlePositions[i*3+2] = (Math.random()-0.5)*80 - 10;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+  const particleMat = new THREE.PointsMaterial({ color:0x8fe3ff, size:0.06, transparent:true, opacity:0.55, sizeAttenuation:true });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  // ---------- Distant backdrop: starfield + planet body + flying silhouettes ----------
+  // This sits far behind the track and barely moves, giving each world a sense of place — like
+  // running through a level "in front of" a bigger world, rather than in an empty void.
+  const backdropGroup = new THREE.Group();
+  scene.add(backdropGroup);
+
+  // Starfield: a large sparse point cloud well behind the track, essentially static (parallax-slow).
+  const STAR_COUNT = 260;
+  const starGeo = new THREE.BufferGeometry();
+  const starPositions = new Float32Array(STAR_COUNT*3);
+  for (let i=0;i<STAR_COUNT;i++) {
+    const angle = Math.random()*Math.PI*2;
+    const radius = 40 + Math.random()*60;
+    starPositions[i*3] = Math.cos(angle)*radius;
+    starPositions[i*3+1] = Math.random()*45 - 5;
+    starPositions[i*3+2] = -30 - Math.random()*260;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({ color:0xffffff, size:0.18, transparent:true, opacity:0.75, sizeAttenuation:true });
+  const starfield = new THREE.Points(starGeo, starMat);
+  backdropGroup.add(starfield);
+
+  // Distant planet: a large glowing sphere off to one side, with a soft ring for a "solar system" feel.
+  // Its color follows the current world's accent palette so it always belongs to the scene.
+  const planetBodyMat = new THREE.MeshStandardMaterial({ color:0x8fe3ff, emissive:0x8fe3ff, emissiveIntensity:0.35, roughness:0.6, metalness:0.1 });
+  const planetBody = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 32), planetBodyMat);
+  planetBody.position.set(28, 14, -140);
+  backdropGroup.add(planetBody);
+  const planetRingMat = new THREE.MeshBasicMaterial({ color:0x8fe3ff, transparent:true, opacity:0.25, side:THREE.DoubleSide });
+  const planetRing = new THREE.Mesh(new THREE.RingGeometry(18, 22, 48), planetRingMat);
+  planetRing.position.copy(planetBody.position);
+  planetRing.rotation.x = Math.PI/2.4;
+  planetRing.rotation.z = 0.3;
+  backdropGroup.add(planetRing);
+  const planetGlowMat = new THREE.MeshBasicMaterial({ color:0x8fe3ff, transparent:true, opacity:0.1 });
+  const planetGlow = new THREE.Mesh(new THREE.SphereGeometry(18, 24, 24), planetGlowMat);
+  planetGlow.position.copy(planetBody.position);
+  backdropGroup.add(planetGlow);
+
+  // Flying silhouettes: a small flock of simple shapes drifting across the backdrop. Shape language
+  // varies by world so it reads as "birds" in organic worlds and "drones/wisps" in mechanical/void ones.
+  const FLOCK_COUNT = 7;
+  const flockMeshes = [];
+  function makeFlyerGeometry() {
+    // A simple wide chevron (two thin boxes angled like wings) works as both a bird silhouette and,
+    // recolored/resized, a drone silhouette — kept as one shared cheap geometry for performance.
+    const g = new THREE.Group();
+    const wingMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.8 });
+    const left = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.16), wingMat);
+    left.position.set(-0.45, 0, 0);
+    left.rotation.z = 0.5;
+    const right = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.16), wingMat);
+    right.position.set(0.45, 0, 0);
+    right.rotation.z = -0.5;
+    g.add(left); g.add(right);
+    g.userData.wingMat = wingMat;
+    g.userData.leftWing = left;
+    g.userData.rightWing = right;
+    return g;
+  }
+  for (let i=0;i<FLOCK_COUNT;i++) {
+    const flyer = makeFlyerGeometry();
+    flyer.position.set(
+      (Math.random()-0.5)*50,
+      6 + Math.random()*14,
+      -60 - Math.random()*120
+    );
+    flyer.userData.speed = 0.4 + Math.random()*0.5;
+    flyer.userData.flapPhase = Math.random()*Math.PI*2;
+    flyer.userData.driftX = (Math.random()-0.5)*0.6;
+    flyer.userData.baseX = flyer.position.x;
+    backdropGroup.add(flyer);
+    flockMeshes.push(flyer);
+  }
+
   // ---------- Player ----------
   const playerGroup = new THREE.Group();
-  const playerMat = new THREE.MeshStandardMaterial({ color:THEMES[0].player, emissive:THEMES[0].player, emissiveIntensity:1.6, roughness:0.25, metalness:0.5 });
+  const playerMat = new THREE.MeshStandardMaterial({ color:0xdff7ff, emissive:0xdff7ff, emissiveIntensity:1.7, roughness:0.2, metalness:0.6 });
   const playerMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), playerMat);
   playerGroup.add(playerMesh);
-  const haloMat = new THREE.MeshBasicMaterial({ color:THEMES[0].player, transparent:true, opacity:0.18 });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), haloMat);
+  const haloMat = new THREE.MeshBasicMaterial({ color:0xdff7ff, transparent:true, opacity:0.2 });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.64, 16, 16), haloMat);
   playerGroup.add(halo);
+  const haloOuterMat = new THREE.MeshBasicMaterial({ color:0xdff7ff, transparent:true, opacity:0.08 });
+  const haloOuter = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 16), haloOuterMat);
+  playerGroup.add(haloOuter);
+  // shield ring (hidden unless shield powerup active)
+  const shieldMat = new THREE.MeshBasicMaterial({ color:0x5affa0, transparent:true, opacity:0.0, wireframe:true });
+  const shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 12), shieldMat);
+  playerGroup.add(shieldMesh);
+
   playerGroup.position.set(0, 0.42, 2);
   scene.add(playerGroup);
-  const playerLight = new THREE.PointLight(THEMES[0].player, 2, 6);
+  const playerLight = new THREE.PointLight(0xdff7ff, 2.4, 7);
   playerGroup.add(playerLight);
 
   // ---------- Trail ----------
-  const TRAIL_MAX = 20;
+  const TRAIL_MAX = 24;
   const trailMeshes = [];
   for (let i=0;i<TRAIL_MAX;i++) {
-    const mat = new THREE.MeshBasicMaterial({ color:THEMES[0].player, transparent:true, opacity:0 });
+    const mat = new THREE.MeshBasicMaterial({ color:0xdff7ff, transparent:true, opacity:0 });
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), mat);
     m.visible = false;
     scene.add(m);
@@ -581,59 +881,236 @@
   }
   let trailTimer = 0;
 
-  // ---------- Obstacles ----------
-  const obstaclePool = [];
-  function spawnObstacle(z) {
-    const theme = THEMES[state.themeIdx];
-    const group = new THREE.Group();
-    const type = Math.random();
-
-    if (type < 0.6) {
-      const blockedLanes = new Set();
-      const numBlocked = Math.random() < 0.55 ? 1 : 2;
-      while (blockedLanes.size < numBlocked) blockedLanes.add(Math.floor(Math.random()*3));
-      blockedLanes.forEach(laneIdx => {
-        const mat = new THREE.MeshStandardMaterial({ color:theme.obstacleA, emissive:theme.obstacleA, emissiveIntensity:1.3, roughness:0.35 });
-        const box = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 0.5), mat);
-        box.position.set(LANE_X[laneIdx], 0.55, 0);
-        box.userData.lane = laneIdx;
-        box.userData.jumpable = false;
-        group.add(box);
-      });
-    } else {
-      const mat = new THREE.MeshStandardMaterial({ color:theme.obstacleB, emissive:theme.obstacleB, emissiveIntensity:1.4, roughness:0.35 });
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.4, 0.5), mat);
-      bar.position.set(0, 0.35, 0);
-      bar.userData.lane = 'all';
-      bar.userData.jumpable = true;
-      group.add(bar);
+  // ---------- Hit particles (burst on collision / power-up collect) ----------
+  const BURST_MAX = 40;
+  const burstParticles = [];
+  for (let i=0;i<BURST_MAX;i++) {
+    const mat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.08), mat);
+    m.visible = false;
+    scene.add(m);
+    burstParticles.push({ mesh:m, life:0, vel:new THREE.Vector3(), mat });
+  }
+  function burst(pos, color, count) {
+    const avail = burstParticles.filter(b => b.life <= 0);
+    for (let i=0;i<Math.min(count, avail.length);i++) {
+      const b = avail[i];
+      b.mesh.position.copy(pos);
+      b.vel.set((Math.random()-0.5)*6, Math.random()*5+1, (Math.random()-0.5)*6);
+      b.mat.color.set(color);
+      b.life = 0.5 + Math.random()*0.3;
+      b.mesh.visible = true;
     }
-    group.position.z = z;
-    scene.add(group);
-    return { group, z, passed:false };
   }
 
-  // ---------- State ----------
+  // =========================================================
+  //  OBSTACLE + POWERUP MANAGEMENT (world/pattern-driven spawner)
+  // =========================================================
+  const activeObstacles = []; // { group, z, kind, lane, data, cleared }
+  const activePowerups = [];  // { mesh, z, lane, kind, collected }
+
+  function currentWorld() { return PLANETS[state.planetIdx].worlds[state.themeIdx]; }
+  function currentPlanet() { return PLANETS[state.planetIdx]; }
+
+  function makeObstacleMesh(kind, worldTheme, extra) {
+    const group = new THREE.Group();
+    if (kind === 'block') {
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleA, emissive:worldTheme.obstacleA, emissiveIntensity:1.4, roughness:0.3, metalness:0.4 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.15, 0.55), mat);
+      box.position.set(LANE_X[extra.lane], 0.57, 0);
+      group.add(box);
+      group.userData.hitboxes = [{ lane: extra.lane, minY:0, maxY:1.15 }];
+    } else if (kind === 'bar') {
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleB, emissive:worldTheme.obstacleB, emissiveIntensity:1.5, roughness:0.3 });
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.42, 0.5), mat);
+      bar.position.set(0, 0.36, 0);
+      group.add(bar);
+      group.userData.hitboxes = [{ lane:'all', minY:0, maxY:0.95 }];
+      group.userData.jumpRequired = true;
+    } else if (kind === 'laser') {
+      // telegraphed: thin bright bar at head height that "charges" then is live briefly.
+      // Base brightness is high even before charging so it's clearly visible from a distance —
+      // the charge ramp signals *when* it fires, it doesn't control whether it's visible at all.
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleB, emissive:worldTheme.obstacleB, emissiveIntensity:1.6, roughness:0.2 });
+      const laser = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.16, 0.22), mat);
+      laser.position.set(0, 1.0, 0);
+      group.add(laser);
+      group.userData.hitboxes = [{ lane:'all', minY:0.75, maxY:1.35 }];
+      group.userData.isLaser = true;
+      group.userData.laserMat = mat;
+      group.userData.laserMesh = laser;
+      group.userData.chargeT = 0;
+    } else if (kind === 'slide') {
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleA, emissive:worldTheme.obstacleA, emissiveIntensity:1.3, roughness:0.35 });
+      extra.covered.forEach(l => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 0.4), mat);
+        wall.position.set(LANE_X[l], 0.75, 0);
+        wall.userData.baseX = LANE_X[l];
+        wall.userData.fromOffset = extra.from === 'left' ? -5 : 5;
+        group.add(wall);
+      });
+      group.userData.hitboxes = extra.covered.map(l => ({ lane:l, minY:0, maxY:1.5 }));
+      group.userData.isSlide = true;
+      group.userData.slideT = 0;
+    } else if (kind === 'collapse') {
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleA, emissive:worldTheme.obstacleA, emissiveIntensity:1.1, roughness:0.5, transparent:true });
+      const tile = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.15, 1.6), mat);
+      tile.position.set(LANE_X[extra.lane], -0.08, 0);
+      group.add(tile);
+      group.userData.hitboxes = []; // no collision box — it's a "hole", falling = death handled via gap check
+      group.userData.isCollapse = true;
+      group.userData.collapseLane = extra.lane;
+      group.userData.collapseMat = mat;
+      group.userData.collapseTile = tile;
+    } else if (kind === 'swing') {
+      // Classic pendulum: hangs from an overhead pivot. At rest (hanging straight down) the bob
+      // sits at chest height, centered — dangerous. At the extremes of its swing it rises up and
+      // out to the side — safe. Phase is driven by distance-to-player (see animate loop), so it
+      // always completes a readable, predictable swing by the time the player arrives, and there
+      // is always a guaranteed window near each extreme where the bob is high enough to duck under
+      // or off to a side lane.
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleB, emissive:worldTheme.obstacleB, emissiveIntensity:1.4, roughness:0.3 });
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.9,8), mat);
+      const bob = new THREE.Mesh(new THREE.SphereGeometry(0.36,12,12), mat);
+      const pivot = new THREE.Group();
+      arm.position.y = -0.95;
+      bob.position.y = -1.9;
+      pivot.add(arm); pivot.add(bob);
+      pivot.position.set(0, 2.55, 0); // overhead mount: bob at rest (angle=0) sits at y=0.65, chest height
+      group.add(pivot);
+      group.userData.pivot = pivot;
+      group.userData.isSwing = true;
+      group.userData.bobRef = bob;
+      group.userData.hitboxes = [];
+    } else if (kind === 'rotator') {
+      const mat = new THREE.MeshStandardMaterial({ color:worldTheme.obstacleA, emissive:worldTheme.obstacleA, emissiveIntensity:1.4, roughness:0.3 });
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.35, 0.4), mat);
+      const centerX = extra.pair === 0 ? (LANE_X[0]+LANE_X[1])/2 : (LANE_X[1]+LANE_X[2])/2;
+      bar.position.set(0,0,0);
+      const pivot = new THREE.Group();
+      pivot.add(bar);
+      pivot.position.set(centerX, 0.7, 0);
+      group.add(pivot);
+      group.userData.pivot = pivot;
+      group.userData.isRotator = true;
+      group.userData.rotT = 0;
+      group.userData.pair = extra.pair;
+      group.userData.hitboxes = [];
+    }
+    return group;
+  }
+
+  function spawnPatternAt(z, patternFn, hazardTier) {
+    const worldTheme = currentWorld();
+    const pattern = patternFn(hazardTier);
+    const entries = [];
+    pattern.pieces.forEach(piece => {
+      const mesh = makeObstacleMesh(piece.kind, worldTheme, piece);
+      mesh.position.z = z;
+      scene.add(mesh);
+      entries.push({ group:mesh, z, kind:piece.kind, data:piece });
+      activeObstacles.push(entries[entries.length-1]);
+    });
+    // reward power-up in guaranteed-open lane
+    if (pattern.rewardLane !== undefined && Math.random() < 0.7) {
+      spawnPowerupAt(z - 1.5, pattern.rewardLane);
+    }
+    // follow-up piece (double bar pattern) placed at safe scaled distance
+    if (pattern.follow) {
+      const followZ = z - Math.max(7, state.speed * 0.55);
+      if (pattern.follow.pickOpen) {
+        const openLane = Math.floor(Math.random()*3);
+        const blockedLanes = [0,1,2].filter(l => l!==openLane).slice(0,1);
+        blockedLanes.forEach(l => {
+          const mesh = makeObstacleMesh('block', worldTheme, { lane:l });
+          mesh.position.z = followZ;
+          scene.add(mesh);
+          activeObstacles.push({ group:mesh, z:followZ, kind:'block', data:{lane:l} });
+        });
+      }
+    }
+    return entries;
+  }
+
+  function randomPowerupKind() {
+    return POWERUP_TYPES[Math.floor(Math.random()*POWERUP_TYPES.length)];
+  }
+  function spawnPowerupAt(z, lane) {
+    const kindDef = randomPowerupKind();
+    const geo = new THREE.OctahedronGeometry(0.32, 0);
+    const mat = new THREE.MeshStandardMaterial({ color:kindDef.color, emissive:kindDef.color, emissiveIntensity:1.8, roughness:0.2, metalness:0.5 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(LANE_X[lane], 0.9, z);
+    const glowMat = new THREE.MeshBasicMaterial({ color:kindDef.color, transparent:true, opacity:0.25 });
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 12), glowMat);
+    mesh.add(glow);
+    scene.add(mesh);
+    activePowerups.push({ mesh, z, lane, kind:kindDef.kind, def:kindDef, collected:false, phase:Math.random()*Math.PI*2 });
+  }
+
+  function clearAllObstaclesAndPowerups() {
+    activeObstacles.forEach(o => scene.remove(o.group));
+    activeObstacles.length = 0;
+    activePowerups.forEach(p => scene.remove(p.mesh));
+    activePowerups.length = 0;
+  }
+
+  // spacing: guarantee reaction distance scales with current speed
+  function nextSpawnGap() {
+    const planet = currentPlanet();
+    const reactionTime = 1.35; // seconds of guaranteed minimum reaction window
+    const minGap = state.speed * reactionTime;
+    const variance = 2.5 + Math.random()*4.5;
+    return (minGap + variance) * planet.spawnGapMul;
+  }
+
+  function primeSpawns() {
+    clearAllObstaclesAndPowerups();
+    let z = -22;
+    const pool = getPatternPool(currentPlanet().hazardTier);
+    let lastFn = null;
+    for (let i=0;i<5;i++) {
+      const fn = pickFairPattern(pool, lastFn);
+      spawnPatternAt(z, fn, currentPlanet().hazardTier);
+      lastFn = fn;
+      z -= nextSpawnGap();
+    }
+    state.nextSpawnZ = z;
+    state.lastPatternFn = lastFn;
+  }
+
+  // =========================================================
+  //  STATE
+  // =========================================================
   const state = {
-    running:false, lane:0, targetLane:0,
-    laneVel:0,           // smoothed lateral velocity for spring-based steering
+    running:false, paused:false,
+    planetIdx:0, themeIdx:0,
+    lane:0, targetLane:0, laneVel:0,
     velY:0, isGrounded:true,
-    speed:14, baseSpeed:14, distance:0, shake:0, nextSpawnZ:0,
-    themeIdx:0, zoneDistanceAtLastTransition:0,
-    inTransition:false, transitionT:0,
+    speed:15.5, baseSpeed:15.5, distance:0, shake:0, nextSpawnZ:0,
+    zoneDistanceAtLastTransition:0,
+    inTransition:false, transitionT:0, transitionKind:'world', // 'world' | 'planet'
     lastTickZone:0,
-    jumpBuffer:0, // input buffering: jump pressed slightly before landing still registers
-    coyote:0,     // coyote time: jump still works briefly after leaving ground
+    jumpBuffer:0, coyote:0,
+    combo:1, comboTimer:0,
+    powerups:{}, // kind -> remaining time
+    magnetActive:false,
+    score:0,
   };
-  let best = 0;
-  let maxZoneReached = 0;
+
+  function jumpForce() {
+    return state.powerups.jump ? 9.2 : 7.4;
+  }
+  function speedMultiplierFromPowerups() {
+    let m = 1;
+    if (state.powerups.speed) m *= 1.45;
+    if (state.powerups.slow) m *= 0.5;
+    return m;
+  }
 
   // ---------- Smooth input ----------
-  // Instead of instant target-lane snapping, we use spring/damped steering with buffering.
-  let steerAxis = 0; // -1..1 held input state for continuous smoothing (supports future analog input)
-
   function steer(dir) {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     const newTarget = Math.max(-1, Math.min(1, state.targetLane + dir));
     if (newTarget !== state.targetLane) {
       state.targetLane = newTarget;
@@ -641,12 +1118,13 @@
     }
   }
   function requestJump() {
-    if (!state.running) return;
-    state.jumpBuffer = 0.12; // buffer window in seconds
+    if (!state.running || state.paused) return;
+    state.jumpBuffer = 0.13;
   }
 
   const pressedKeys = new Set();
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') { togglePause(); return; }
     if (pressedKeys.has(e.code)) return;
     pressedKeys.add(e.code);
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
@@ -654,22 +1132,15 @@
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') requestJump();
   });
   window.addEventListener('keyup', (e) => pressedKeys.delete(e.code));
-
   document.getElementById('touchLeft').addEventListener('click', () => steer(-1));
   document.getElementById('touchRight').addEventListener('click', () => steer(1));
   document.getElementById('touchJump').addEventListener('click', () => requestJump());
 
-  // swipe support for mobile smoothness
-  let touchStartX = null, touchStartY = null, touchStartTime = 0;
-  container.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    touchStartTime = Date.now();
-  }, { passive:true });
-
   // ---------- Theme application ----------
-  function applyThemeInstant(idx) {
-    const theme = THEMES[idx];
+  function lerpColor(c1, c2, t) { const a=new THREE.Color(c1), b=new THREE.Color(c2); return a.lerp(b,t); }
+
+  function applyThemeInstant(planetIdx, themeIdx) {
+    const theme = PLANETS[planetIdx].worlds[themeIdx];
     scene.background = new THREE.Color(theme.bg);
     scene.fog.color = new THREE.Color(theme.fog);
     scene.fog.density = theme.fogDensity;
@@ -677,36 +1148,35 @@
     ambient.intensity = theme.ambientIntensity;
     keyLight.color = new THREE.Color(theme.light1);
     accentLight.color = new THREE.Color(theme.light2);
+    particleMat.color = new THREE.Color(theme.particle);
 
     segMaterials.forEach(m => {
       m.floorMat.color.set(theme.floor);
       m.gridMat.color.set(theme.grid);
-      m.edgeMat.color.set(theme.edge);
-      m.edgeMat.emissive.set(theme.edge);
-      m.dashMat.color.set(theme.grid);
-      m.dashMat.emissive.set(theme.grid);
+      m.edgeMat.color.set(theme.edge); m.edgeMat.emissive.set(theme.edge);
+      m.dashMat.color.set(theme.grid); m.dashMat.emissive.set(theme.grid);
+      m.glowStripMat.color.set(theme.edge);
+      m.decorMat.color.set(theme.accentA); m.decorMat.emissive.set(theme.accentA);
     });
 
-    playerMat.color.set(theme.player);
-    playerMat.emissive.set(theme.player);
-    haloMat.color.set(theme.player);
+    playerMat.color.set(theme.player); playerMat.emissive.set(theme.player);
+    haloMat.color.set(theme.player); haloOuterMat.color.set(theme.player);
     playerLight.color.set(theme.player);
     trailMeshes.forEach(t => t.mat.color.set(theme.player));
 
-    zoneLabel.textContent = theme.name;
-    zoneLabel.classList.add('show');
-    setTimeout(() => zoneLabel.classList.remove('show'), 2600);
-
-    hud.style.color = '#' + theme.accentA.toString(16).padStart(6,'0');
+    planetBodyMat.color.set(theme.accentB); planetBodyMat.emissive.set(theme.accentB);
+    planetRingMat.color.set(theme.accentA);
+    planetGlowMat.color.set(theme.accentB);
+    flockMeshes.forEach(f => {
+      f.userData.wingMat.color.set(theme.accentA);
+      // Bloom worlds get warmer, more opaque wings (reads as birds); other worlds are cooler and
+      // more translucent (reads as drones/wisps) — same geometry, different feel per biome.
+      f.userData.wingMat.opacity = theme.name && theme.name.includes('BLOOM') ? 0.85 : 0.55;
+    });
   }
 
-  function lerpColor(c1, c2, t) {
-    const a = new THREE.Color(c1), b = new THREE.Color(c2);
-    return a.lerp(b, t);
-  }
-
-  function applyThemeBlend(idxFrom, idxTo, t) {
-    const from = THEMES[idxFrom], to = THEMES[idxTo];
+  function applyThemeBlend(pFrom, tFrom, pTo, tTo, t) {
+    const from = PLANETS[pFrom].worlds[tFrom], to = PLANETS[pTo].worlds[tTo];
     scene.background = lerpColor(from.bg, to.bg, t);
     scene.fog.color = lerpColor(from.fog, to.fog, t);
     scene.fog.density = THREE.MathUtils.lerp(from.fogDensity, to.fogDensity, t);
@@ -714,93 +1184,355 @@
     ambient.intensity = THREE.MathUtils.lerp(from.ambientIntensity, to.ambientIntensity, t);
     keyLight.color = lerpColor(from.light1, to.light1, t);
     accentLight.color = lerpColor(from.light2, to.light2, t);
+    particleMat.color = lerpColor(from.particle, to.particle, t);
 
     segMaterials.forEach(m => {
       m.floorMat.color = lerpColor(from.floor, to.floor, t);
       m.gridMat.color = lerpColor(from.grid, to.grid, t);
-      m.edgeMat.color = lerpColor(from.edge, to.edge, t);
-      m.edgeMat.emissive = lerpColor(from.edge, to.edge, t);
-      m.dashMat.color = lerpColor(from.grid, to.grid, t);
-      m.dashMat.emissive = lerpColor(from.grid, to.grid, t);
+      m.edgeMat.color = lerpColor(from.edge, to.edge, t); m.edgeMat.emissive = lerpColor(from.edge, to.edge, t);
+      m.dashMat.color = lerpColor(from.grid, to.grid, t); m.dashMat.emissive = lerpColor(from.grid, to.grid, t);
+      m.glowStripMat.color = lerpColor(from.edge, to.edge, t);
+      m.decorMat.color = lerpColor(from.accentA, to.accentA, t); m.decorMat.emissive = lerpColor(from.accentA, to.accentA, t);
     });
 
-    playerMat.color = lerpColor(from.player, to.player, t);
-    playerMat.emissive = lerpColor(from.player, to.player, t);
-    haloMat.color = lerpColor(from.player, to.player, t);
+    playerMat.color = lerpColor(from.player, to.player, t); playerMat.emissive = lerpColor(from.player, to.player, t);
+    haloMat.color = lerpColor(from.player, to.player, t); haloOuterMat.color = lerpColor(from.player, to.player, t);
     playerLight.color = lerpColor(from.player, to.player, t);
     trailMeshes.forEach(tm => tm.mat.color = lerpColor(from.player, to.player, t));
+
+    planetBodyMat.color = lerpColor(from.accentB, to.accentB, t); planetBodyMat.emissive = lerpColor(from.accentB, to.accentB, t);
+    planetRingMat.color = lerpColor(from.accentA, to.accentA, t);
+    planetGlowMat.color = lerpColor(from.accentB, to.accentB, t);
+    const toIsBloom = to.name && to.name.includes('BLOOM');
+    const fromIsBloom = from.name && from.name.includes('BLOOM');
+    flockMeshes.forEach(f => {
+      f.userData.wingMat.color = lerpColor(from.accentA, to.accentA, t);
+      f.userData.wingMat.opacity = THREE.MathUtils.lerp(fromIsBloom ? 0.85 : 0.55, toIsBloom ? 0.85 : 0.55, t);
+    });
   }
 
-  // ---------- Reset ----------
-  function resetGame() {
-    state.running = true;
+  function showZoneCard(title, sub, dur) {
+    zoneCardTitle.textContent = title;
+    zoneCardSub.textContent = sub;
+    zoneCard.style.display = 'flex';
+    zoneCard.style.opacity = '1';
+    clearTimeout(showZoneCard._t);
+    showZoneCard._t = setTimeout(() => {
+      zoneCard.style.transition = 'opacity .6s';
+      zoneCard.style.opacity = '0';
+      setTimeout(()=>{ zoneCard.style.display='none'; zoneCard.style.transition=''; }, 650);
+    }, dur || 1600);
+  }
+
+  // ---------- Level progress pips ----------
+  function buildLevelProgressUI() {
+    levelProgressEl.innerHTML = '';
+    for (let i=0;i<4;i++) {
+      const seg = document.createElement('div');
+      seg.className = 'lp-seg';
+      seg.innerHTML = '<div class="fill"></div>';
+      levelProgressEl.appendChild(seg);
+    }
+  }
+  function updateLevelProgressUI() {
+    const segs = levelProgressEl.children;
+    for (let i=0;i<4;i++) {
+      const fillEl = segs[i].querySelector('.fill');
+      if (i < state.themeIdx) { segs[i].classList.add('done'); fillEl.style.width='100%'; }
+      else if (i === state.themeIdx) {
+        segs[i].classList.remove('done');
+        const p = (state.distance - state.zoneDistanceAtLastTransition) / currentPlanet().zoneDistance;
+        fillEl.style.width = Math.min(100, p*100) + '%';
+      } else { segs[i].classList.remove('done'); fillEl.style.width='0%'; }
+    }
+  }
+
+  // ---------- Power-up UI ----------
+  const puIcons = {};
+  function buildPowerupUI() {
+    powerupBar.innerHTML = '';
+    POWERUP_TYPES.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'pu-icon';
+      el.innerHTML = p.icon + '<div class="pu-fill"></div>';
+      powerupBar.appendChild(el);
+      puIcons[p.kind] = el;
+    });
+  }
+  function updatePowerupUI() {
+    POWERUP_TYPES.forEach(p => {
+      const el = puIcons[p.kind];
+      const remaining = state.powerups[p.kind];
+      if (remaining && remaining > 0) {
+        el.classList.add('active');
+        el.querySelector('.pu-fill').style.height = Math.max(0, (remaining/p.duration)*100) + '%';
+      } else {
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  // ---------- Reset / start a run ----------
+  function startRun(planetIdx) {
+    state.running = true; state.paused = false;
+    state.planetIdx = planetIdx; state.themeIdx = 0;
     state.lane = 0; state.targetLane = 0; state.laneVel = 0;
     state.velY = 0; state.isGrounded = true;
-    state.speed = state.baseSpeed; state.distance = 0; state.shake = 0;
-    state.themeIdx = 0; state.zoneDistanceAtLastTransition = 0;
+    state.speed = currentPlanet() ? 15.5*currentPlanet().speedMul : 15.5;
+    state.baseSpeed = state.speed;
+    state.distance = 0; state.shake = 0;
+    state.zoneDistanceAtLastTransition = 0;
     state.inTransition = false; state.transitionT = 0;
     state.lastTickZone = 0;
     state.jumpBuffer = 0; state.coyote = 0;
-    maxZoneReached = 0;
+    state.combo = 1; state.comboTimer = 0;
+    state.powerups = {}; state.magnetActive = false;
+    state.score = 0; state.lastPatternFn = null;
     playerGroup.position.set(0, 0.42, 2);
     playerGroup.rotation.set(0,0,0);
 
-    applyThemeInstant(0);
-
-    obstaclePool.forEach(o => scene.remove(o.group));
-    obstaclePool.length = 0;
-    let z = -20;
-    for (let i=0;i<10;i++) { obstaclePool.push(spawnObstacle(z)); z -= 9 + Math.random()*5; }
-    state.nextSpawnZ = z;
+    applyThemeInstant(planetIdx, 0);
+    primeSpawns();
 
     hud.textContent = '0';
     hud.style.display = 'block';
     bestEl.style.display = 'block';
-    bestEl.textContent = 'BEST: ' + best;
+    bestEl.textContent = 'BEST ' + (SAVE.bestDistance[planetIdx]||0);
     muteBtn.style.display = 'flex';
-    zoneProgress.style.display = 'block';
+    pauseBtn.style.display = 'flex';
+    zoneProgressWrap.style.display = 'block';
+    levelProgressEl.style.display = 'flex';
+    buildLevelProgressUI();
+    buildPowerupUI();
     overScreen.style.display = 'none';
+    startScreen.style.display = 'none';
+    levelSelectScreen.style.display = 'none';
+    pauseScreen.style.display = 'none';
     touchControls.classList.add('active');
 
     SoundEngine.init();
-    SoundEngine.startDrone(0);
+    SoundEngine.startDrone(0, 1);
+
+    showZoneCard(PLANETS[planetIdx].name, PLANETS[planetIdx].subtitle + ' — ' + PLANETS[planetIdx].worlds[0].name, 1800);
   }
 
-  // ---------- Collision ----------
-  function checkCollisions() {
+  function togglePause() {
+    if (!state.running && !state.paused) return;
+    if (overScreen.style.display === 'flex') return;
+    state.paused = !state.paused;
+    pauseScreen.style.display = state.paused ? 'flex' : 'none';
+    pauseBtn.textContent = state.paused ? '▶' : '❚❚';
+  }
+
+  // ---------- Collision & pickup checks ----------
+  function laneToX(lane) { return LANE_X[lane]; }
+
+  function checkCollisions(dt) {
     const px = state.lane * 2.2;
     const py = playerGroup.position.y;
     const pz = playerGroup.position.z;
-    for (const o of obstaclePool) {
+
+    // gap-fall check for collapse tiles: if directly above a collapsed lane and grounded-height, and that tile has fully dropped -> fall
+    for (const o of activeObstacles) {
       const oz = o.group.position.z;
-      if (Math.abs(oz - pz) < 0.55) {
-        for (const child of o.group.children) {
-          const worldX = child.position.x;
-          const lane = child.userData.lane;
-          const laneMatch = lane === 'all' || Math.abs(worldX - px) < 0.9;
-          if (!laneMatch) continue;
-          if (child.userData.jumpable) { if (py < 0.95) return true; }
-          else { if (py < 1.05) return true; }
+      const dz = Math.abs(oz - pz);
+
+      if (o.kind === 'block' && dz < 0.55) {
+        const lane = o.data.lane;
+        if (Math.abs(laneToX(lane) - px) < 0.95 && py < 1.05) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
+        }
+      }
+      if (o.kind === 'bar' && dz < 0.5) {
+        if (py < 0.9) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
+        }
+      }
+      if (o.kind === 'laser' && dz < 0.4) {
+        const charged = o.group.userData.chargeT > 0.85; // live window — activates late, well after the visual telegraph is already obvious
+        // laser sits at head height (~0.75-1.35). Dangerous only if the player's body overlaps that band —
+        // i.e. safe while grounded (py ~0.42), dangerous only if jumping straight into it.
+        if (charged && py > 0.75 && py < 1.45) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
+        }
+      }
+      if (o.kind === 'slide' && dz < 0.5) {
+        for (const lane of o.data.covered) {
+          if (Math.abs(laneToX(lane) - px) < 0.95 && py < 1.4) {
+            const slideT = o.group.userData.slideT;
+            if (slideT > 0.7 && slideT < 0.98) { // only solid once visually near its final position
+              if (state.powerups.shield) { consumeShield(o); continue; }
+              return true;
+            }
+          }
+        }
+      }
+      if (o.kind === 'collapse' && dz < 0.6) {
+        const lane = o.data.lane;
+        const tileDropped = o.group.userData.collapseTile.position.y < -1.5;
+        if (Math.abs(laneToX(lane) - px) < 0.95 && tileDropped && py < 0.5) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
+        }
+      }
+      if (o.kind === 'swing' && dz < 1.2) {
+        // world-space bob position check
+        const bob = o.group.userData.bobRef;
+        const worldPos = new THREE.Vector3();
+        bob.getWorldPosition(worldPos);
+        const distToPlayer = Math.hypot(worldPos.x - px, worldPos.z - pz);
+        if (distToPlayer < 0.75 && Math.abs(worldPos.y - py) < 0.6) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
+        }
+      }
+      if (o.kind === 'rotator' && dz < 0.9) {
+        // Real geometric check: the bar is a rotating segment centered on the pivot. Compute its
+        // actual current endpoints in world space and test whether the player's lane position
+        // falls under the swept segment while the bar is low enough to hit (it rotates through
+        // both a low "dangerous" orientation and a high/edge-on orientation that's always passable).
+        const pivot = o.group.userData.pivot;
+        const bar = pivot.children[0];
+        const barWorldPos = new THREE.Vector3();
+        bar.getWorldPosition(barWorldPos);
+        const angle = pivot.rotation.z;
+        const halfLen = 2.25; // half of the 4.5-unit bar length
+        const dx = Math.cos(angle) * halfLen;
+        const barMinX = pivot.position.x - Math.abs(dx);
+        const barMaxX = pivot.position.x + Math.abs(dx);
+        // bar height above track dips as it rotates toward horizontal (angle near 0/PI) and
+        // rises safely clear as it rotates toward vertical (angle near PI/2) — vertical orientation
+        // is always a guaranteed-safe pass-through regardless of lane.
+        const verticalness = Math.abs(Math.sin(angle));
+        const barLowEnough = verticalness < 0.55; // near-horizontal = dangerous band
+        const px2 = px;
+        if (barLowEnough && px2 > barMinX - 0.5 && px2 < barMaxX + 0.5 && py < 1.15) {
+          if (state.powerups.shield) { consumeShield(o); continue; }
+          return true;
         }
       }
     }
     return false;
   }
 
+  function consumeShield(obstacle) {
+    state.powerups.shield = 0;
+    burst(playerGroup.position, 0x5affa0, 24);
+    SoundEngine.powerupExpire();
+  }
+
+  function checkPowerupPickups() {
+    const px = state.lane * 2.2;
+    const py = playerGroup.position.y;
+    const pz = playerGroup.position.z;
+    const magnetRange = state.powerups.magnet ? 3.2 : 0;
+
+    for (const p of activePowerups) {
+      if (p.collected) continue;
+      const dz = Math.abs(p.mesh.position.z - pz);
+      const dx = Math.abs(p.mesh.position.x - px);
+
+      if (magnetRange > 0 && dz < magnetRange) {
+        // pull toward player
+        p.mesh.position.x = THREE.MathUtils.lerp(p.mesh.position.x, px, 0.15);
+        p.mesh.position.z = THREE.MathUtils.lerp(p.mesh.position.z, pz, 0.15);
+      }
+
+      if (dz < 0.7 && dx < 0.9) {
+        p.collected = true;
+        p.mesh.visible = false;
+        activatePowerup(p.kind, p.def);
+        burst(p.mesh.position, p.def.color, 18);
+        SoundEngine.powerup(p.kind);
+      }
+    }
+  }
+
+  function activatePowerup(kind, def) {
+    state.powerups[kind] = def.duration;
+    if (kind === 'shield') {
+      shieldMat.opacity = 0.5;
+    }
+  }
+
+  // ---------- Combo system ----------
+  function registerCombo() {
+    state.combo = Math.min(8, state.combo + 1);
+    state.comboTimer = 3.2;
+    SoundEngine.combo(state.combo);
+    comboLabel.textContent = 'COMBO x' + state.combo;
+    comboLabel.classList.add('show');
+  }
+
+  // ---------- End game ----------
   function endGame() {
     state.running = false;
-    state.shake = 0.4;
+    state.shake = 0.45;
     const finalScore = Math.floor(state.distance);
-    best = Math.max(best, finalScore);
+    const prevBest = SAVE.bestDistance[state.planetIdx] || 0;
+    SAVE.bestDistance[state.planetIdx] = Math.max(prevBest, finalScore);
+
+    const planet = currentPlanet();
+    let stars = 0;
+    if (!planet.isInfinite) {
+      // stars: based on zones cleared this run (0-3 mapped from themeIdx reached)
+      const zonesCleared = state.themeIdx;
+      stars = Math.min(3, zonesCleared);
+      SAVE.stars[state.planetIdx] = Math.max(SAVE.stars[state.planetIdx]||0, stars);
+      if (zonesCleared >= 1 && state.planetIdx < PLANETS.length-2) { // -2 to exclude Infinite itself from unlock chain
+        SAVE.unlockedLevel = Math.max(SAVE.unlockedLevel, state.planetIdx+1);
+      }
+    }
+
+    overTitleText.textContent = 'RUN OVER';
     finalScoreEl.textContent = finalScore;
-    bestScoreLine.textContent = 'Best: ' + best;
-    zonesReachedLine.textContent = 'Zones reached: ' + (maxZoneReached+1) + ' / ' + THEMES.length + '  (' + THEMES[maxZoneReached].name + ')';
+    bestScoreLine.textContent = 'Best on ' + planet.name + ': ' + SAVE.bestDistance[state.planetIdx];
+    zonesReachedLine.textContent = planet.isInfinite
+      ? 'Lap ' + (Math.floor(state.distance / (planet.zoneDistance*4)) + 1) + ' — ' + currentWorld().name
+      : 'Reached: ' + currentWorld().name + ' (' + (state.themeIdx+1) + '/4)';
+    starsLine.innerHTML = planet.isInfinite ? '' : renderStars(stars);
     overScreen.style.display = 'flex';
     touchControls.classList.remove('active');
     muteBtn.style.display = 'none';
-    zoneProgress.style.display = 'none';
+    pauseBtn.style.display = 'none';
+    zoneProgressWrap.style.display = 'none';
+    levelProgressEl.style.display = 'none';
+    powerupBar.querySelectorAll('.pu-icon').forEach(el => el.classList.remove('active'));
+
     SoundEngine.hit(state.themeIdx);
     SoundEngine.stopDrone();
+    burst(playerGroup.position, 0xff3fa4, 30);
+  }
+
+  function renderStars(n) {
+    let s = '';
+    for (let i=0;i<3;i++) s += '<span class="' + (i<n?'lit':'') + '">★</span>';
+    return s;
+  }
+
+  // ---------- Level select UI ----------
+  function buildLevelSelect() {
+    levelGrid.innerHTML = '';
+    PLANETS.forEach((p, idx) => {
+      const locked = !p.isInfinite && idx > SAVE.unlockedLevel;
+      const card = document.createElement('div');
+      card.className = 'levelCard' + (locked ? ' locked' : '');
+      const stars = SAVE.stars[idx] || 0;
+      const best = SAVE.bestDistance[idx] || 0;
+      card.innerHTML = `
+        <div class="planetDot" style="background:radial-gradient(circle at 35% 30%, #fff8, ${'#'+p.color.toString(16).padStart(6,'0')});"></div>
+        <div class="lvName">${p.name}</div>
+        <div class="lvSub">${locked ? 'Locked' : p.subtitle}</div>
+        <div class="stars">${p.isInfinite ? (best ? 'Best: '+best : '') : renderStars(stars)}</div>
+      `;
+      if (!locked) {
+        card.addEventListener('click', () => startRun(idx));
+      }
+      levelGrid.appendChild(card);
+    });
   }
 
   // ---------- Animation loop ----------
@@ -809,135 +1541,335 @@
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
 
-    if (state.running) {
-      state.distance += state.speed * dt;
-      state.speed = state.baseSpeed + state.distance * 0.045;
+    // decorative spin/bob always animates (even menus) for a living background
+    segDecor.forEach(list => list.forEach(mesh => {
+      mesh.rotation.x += mesh.userData.spin * dt;
+      mesh.rotation.y += mesh.userData.spin * 0.6 * dt;
+      mesh.userData.bobPhase += dt * 0.8;
+      mesh.position.y = mesh.userData.baseY + Math.sin(mesh.userData.bobPhase)*0.15;
+    }));
+    particles.rotation.y += dt * 0.01;
 
-      // ---- SMOOTH STEERING: critically-damped spring toward target lane ----
+    // Distant backdrop: planet slowly rotates, flock drifts and flaps — always animating, even on
+    // menu screens, so the world feels alive before a run even starts.
+    planetBody.rotation.y += dt * 0.03;
+    planetRing.rotation.z += dt * 0.015;
+    flockMeshes.forEach(f => {
+      f.userData.flapPhase += dt * 4 * f.userData.speed;
+      const flap = Math.sin(f.userData.flapPhase) * 0.5;
+      f.userData.leftWing.rotation.z = 0.5 + flap;
+      f.userData.rightWing.rotation.z = -0.5 - flap;
+      f.position.x = f.userData.baseX + Math.sin(f.userData.flapPhase*0.15)*3;
+      f.position.z += f.userData.speed * dt * 2;
+      if (f.position.z > 20) {
+        f.position.z = -180 - Math.random()*60;
+        f.userData.baseX = (Math.random()-0.5)*50;
+        f.position.y = 6 + Math.random()*14;
+      }
+    });
+
+    if (state.running && !state.paused) {
+      const powerupSpeedMul = speedMultiplierFromPowerups();
+      // Per-world speed multiplier: Cryo and Ember run at the same pace, Void is faster than both,
+      // and Bloom is the fastest of the four — smoothly blended during a world transition so the
+      // speed change lands together with the visual color blend rather than snapping abruptly.
+      const worldSpeedMul = state.inTransition && (state.transitionKind === 'world' || state.transitionKind === 'world-loop')
+        ? THREE.MathUtils.lerp(currentWorld().speedMul, PLANETS[state.planetIdx].worlds[state.transitionKind === 'world-loop' ? 0 : Math.min(state.themeIdx+1,3)].speedMul, Math.min(1, state.transitionT))
+        : currentWorld().speedMul;
+      const effSpeed = state.speed * powerupSpeedMul * worldSpeedMul;
+      state.distance += effSpeed * dt;
+      // Base cruising speed is a clean multiple of Mercury's pace (currentPlanet().speedMul), with a
+      // slight overall bump across the board. Speed ramps toward a capped ceiling (1.6x base) using
+      // an asymptotic curve, so longer finish lines (Jupiter's 6000 vs Mercury's 2000) intensify a
+      // run without eventually producing an unplayable, unreadable speed near the end.
+      const rampProgress = 1 - Math.exp(-state.distance / (currentPlanet().finishDistance * 0.55));
+      state.speed = state.baseSpeed * (1 + rampProgress * 0.6);
+
+      // ---- SMOOTH STEERING (critically-damped spring) ----
       const desiredX = state.targetLane * 2.2;
       const currentX = state.lane * 2.2;
-      const stiffness = 46, damping = 11;
+      const stiffness = 52, damping = 12.5; // slightly refined for extra smoothness
       const accel = (desiredX - currentX) * stiffness - state.laneVel * damping;
       state.laneVel += accel * dt;
       const newX = currentX + state.laneVel * dt;
       state.lane = newX / 2.2;
       playerGroup.position.x = newX;
 
-      // lean into the turn, banking proportional to lateral velocity (smoother feel)
-      const bankTarget = THREE.MathUtils.clamp(-state.laneVel * 0.045, -0.5, 0.5);
-      playerGroup.rotation.z = THREE.MathUtils.lerp(playerGroup.rotation.z, bankTarget, Math.min(1, dt*8));
+      const bankTarget = THREE.MathUtils.clamp(-state.laneVel * 0.042, -0.48, 0.48);
+      playerGroup.rotation.z = THREE.MathUtils.lerp(playerGroup.rotation.z, bankTarget, Math.min(1, dt*9));
 
-      // ---- JUMP: buffered input + coyote time + eased arc ----
+      // ---- JUMP (buffered + coyote + eased arc; higher with jump powerup) ----
       if (state.jumpBuffer > 0) state.jumpBuffer -= dt;
       if (state.isGrounded) state.coyote = 0.1; else state.coyote -= dt;
 
       if (state.jumpBuffer > 0 && state.coyote > 0) {
-        state.velY = 7.4;
+        state.velY = jumpForce();
         state.isGrounded = false;
-        state.jumpBuffer = 0;
-        state.coyote = 0;
+        state.jumpBuffer = 0; state.coyote = 0;
         SoundEngine.jump(state.themeIdx);
       }
-
-      const gravity = state.velY > 0 ? 16 : 22; // faster fall = snappier, floatier rise = smoother
+      const gravity = state.velY > 0 ? 16.5 : 23;
       state.velY -= gravity * dt;
       playerGroup.position.y += state.velY * dt;
       const wasGrounded = state.isGrounded;
       if (playerGroup.position.y <= 0.42) {
         playerGroup.position.y = 0.42;
         if (state.velY < -1 && !wasGrounded) SoundEngine.land(state.themeIdx);
-        state.velY = 0;
-        state.isGrounded = true;
+        state.velY = 0; state.isGrounded = true;
       }
-
       playerGroup.rotation.x -= dt*(2 + state.speed*0.15);
 
-      // ---- track scroll ----
-      segments.forEach(seg => { seg.position.z += state.speed*dt; if (seg.position.z > SEG_LEN) seg.position.z -= SEG_LEN*SEG_COUNT; });
+      // shield ring pulse
+      if (state.powerups.shield) {
+        shieldMesh.rotation.y += dt*2;
+        shieldMesh.rotation.x += dt*1.3;
+        shieldMat.opacity = 0.35 + Math.sin(performance.now()*0.008)*0.15;
+      } else {
+        shieldMat.opacity = THREE.MathUtils.lerp(shieldMat.opacity, 0, dt*8);
+      }
 
-      obstaclePool.forEach(o => { o.group.position.z += state.speed*dt; });
-      obstaclePool.forEach(o => {
-        if (o.group.position.z > 8) {
+      // ---- track scroll ----
+      segments.forEach(seg => { seg.position.z += effSpeed*dt; if (seg.position.z > SEG_LEN) seg.position.z -= SEG_LEN*SEG_COUNT; });
+      particles.position.z += effSpeed*dt*0.3;
+      if (particles.position.z > 20) particles.position.z -= 60;
+
+      // ---- obstacles: move + animate special behaviors ----
+      for (let i = activeObstacles.length-1; i>=0; i--) {
+        const o = activeObstacles[i];
+        o.group.position.z += effSpeed*dt;
+
+        if (o.kind === 'laser') {
+          // Phase is driven by distance-to-player, not elapsed time, so the danger window is
+          // always the same fixed distance ahead of the player regardless of approach speed —
+          // this keeps the telegraph (dim -> bright -> fire) synced and deterministic. The visual
+          // ramp reaches "obviously charging" very early (well before the hitbox can hurt the
+          // player — see the 0.85 danger threshold below vs the visual state here), so there's a
+          // wide, speed-independent reaction window instead of visibility and danger arriving
+          // together.
+          const distAhead = playerGroup.position.z - o.group.position.z; // positive while obstacle is ahead
+          const telegraphStart = 10.0; // start charging this many world-units before player reaches it
+          const c = THREE.MathUtils.clamp(1 - (distAhead / telegraphStart), 0, 1);
+          o.group.userData.chargeT = c;
+          o.group.userData.laserMat.emissiveIntensity = 1.6 + Math.min(1, c/0.4)*3;
+          o.group.userData.laserMesh.scale.y = 1 + Math.min(1, c/0.3)*5;
+        }
+        if (o.kind === 'slide') {
+          // Same fix: extension progress driven by distance-to-player so the wall always
+          // finishes sliding in with the same predictable timing relative to arrival.
+          const distAhead = playerGroup.position.z - o.group.position.z;
+          const slideStart = 5.5;
+          const t = THREE.MathUtils.clamp(1 - (distAhead / slideStart), 0, 1);
+          o.group.userData.slideT = t;
+          o.group.children[0].children.forEach(wall => {
+            wall.position.x = wall.userData.baseX + wall.userData.fromOffset * (1-t);
+          });
+        }
+        if (o.kind === 'collapse') {
+          // Distance-driven drop (same approach as laser/slide): the tile is guaranteed to have
+          // fully dropped out well before the player reaches it, so the hazard is always fully
+          // "armed" by arrival — no race between drop speed and approach speed at any velocity.
+          const distAhead = playerGroup.position.z - o.group.position.z;
+          const dropStart = 4.0;
+          const dropSpan = 2.5;
+          const dropT = THREE.MathUtils.clamp((dropStart - distAhead) / dropSpan, 0, 1);
+          o.group.userData.collapseTile.position.y = -0.08 - dropT * 2.2;
+          o.group.userData.collapseMat.opacity = Math.max(0, 1 - dropT);
+        }
+        if (o.kind === 'swing') {
+          // Sweep angle driven by distance-to-player: starts at one extreme (bob raised, safe)
+          // well before the player arrives, swings through the dangerous low-center point, and
+          // returns to the opposite extreme (also safe) — always the same readable pass regardless
+          // of approach speed, so the safe window is guaranteed and consistent every time.
+          const distAhead = playerGroup.position.z - o.group.position.z;
+          const sweepStart = 7.0; // world-units of lead-in before the swing begins
+          const sweepSpan = 6.0;  // world-units over which one full swing pass occurs
+          const raw = THREE.MathUtils.clamp((sweepStart - distAhead) / sweepSpan, 0, 1);
+          o.group.userData.pivot.rotation.z = Math.sin(raw * Math.PI - Math.PI/2) * 1.15; // -1.15 -> +1.15 rad over the pass
+        }
+        if (o.kind === 'rotator') {
+          o.group.userData.rotT += dt;
+          o.group.userData.pivot.rotation.z += dt * 2.2;
+        }
+
+        if (o.group.position.z > 8.5) {
           scene.remove(o.group);
-          const newZ = state.nextSpawnZ;
-          state.nextSpawnZ -= 9 + Math.random()*5;
-          const fresh = spawnObstacle(newZ);
-          o.group = fresh.group; o.z = fresh.z; o.passed = false;
+          activeObstacles.splice(i,1);
+          if (!o.missed) { registerCombo(); }
+        }
+      }
+      // recycle: nextSpawnZ scrolls toward the player at the same rate as every obstacle and track
+      // segment (+= effSpeed*dt), so it always stays within a small bounded window near the player —
+      // exactly like the track segments' own wrap logic. Previously nextSpawnZ was only ever
+      // decremented (never advanced with the scroll), so its absolute value grew without bound over
+      // a long run; obstacles spawned late in a run were placed astronomically far from the fixed
+      // despawn point (z > 8.5) even though they were correctly positioned "90 units ahead of the
+      // player" in a relative sense at spawn time. That meant later obstacles could take minutes of
+      // real time to actually arrive, while the visible track near the player emptied out — exactly
+      // the "no obstacles past a certain point" symptom. Scrolling nextSpawnZ with everything else
+      // keeps spawn and despawn using the same bounded coordinate frame for the entire run.
+      state.nextSpawnZ += effSpeed*dt;
+      while (state.nextSpawnZ > -90) {
+        const pool = getPatternPool(currentPlanet().hazardTier);
+        const fn = pickFairPattern(pool, state.lastPatternFn);
+        spawnPatternAt(state.nextSpawnZ, fn, currentPlanet().hazardTier);
+        state.lastPatternFn = fn;
+        state.nextSpawnZ -= nextSpawnGap();
+      }
+
+      // ---- powerups: move + bob + magnet pickup ----
+      for (let i = activePowerups.length-1; i>=0; i--) {
+        const p = activePowerups[i];
+        if (p.collected) { activePowerups.splice(i,1); scene.remove(p.mesh); continue; }
+        p.mesh.position.z += effSpeed*dt;
+        p.phase += dt*3;
+        p.mesh.position.y = 0.9 + Math.sin(p.phase)*0.15;
+        p.mesh.rotation.y += dt*2;
+        if (p.mesh.position.z > 8.5) { scene.remove(p.mesh); activePowerups.splice(i,1); }
+      }
+      checkPowerupPickups();
+
+      // ---- power-up timers ----
+      Object.keys(state.powerups).forEach(k => {
+        if (state.powerups[k] > 0) {
+          state.powerups[k] -= dt;
+          if (state.powerups[k] <= 0) {
+            state.powerups[k] = 0;
+            if (k === 'shield') { /* visual fades naturally */ }
+          }
         }
       });
+      updatePowerupUI();
+
+      // ---- combo timer ----
+      if (state.comboTimer > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) { state.combo = 1; comboLabel.classList.remove('show'); }
+      }
 
       // ---- trail ----
       trailTimer += dt;
-      if (trailTimer > 0.025) {
+      if (trailTimer > 0.022) {
         trailTimer = 0;
         const t = trailMeshes.find(t => t.life <= 0);
-        if (t) { t.mesh.position.copy(playerGroup.position); t.mesh.visible = true; t.life = 0.4; }
+        if (t) { t.mesh.position.copy(playerGroup.position); t.mesh.visible = true; t.life = 0.42; }
       }
       trailMeshes.forEach(t => {
         if (t.life > 0) {
           t.life -= dt;
-          t.mesh.material.opacity = Math.max(0, t.life/0.4)*0.35;
-          t.mesh.scale.setScalar(0.6 + (0.4-t.life)*1.5);
+          t.mesh.material.opacity = Math.max(0, t.life/0.42)*0.4;
+          t.mesh.scale.setScalar(0.6 + (0.42-t.life)*1.6);
           if (t.life <= 0) t.mesh.visible = false;
         }
       });
 
-      // ---- zone / theme progression ----
-      const zoneProgress01 = (state.distance - state.zoneDistanceAtLastTransition) / ZONE_DISTANCE;
-      zoneProgress.style.width = Math.min(100, zoneProgress01*100) + '%';
+      // ---- burst particles ----
+      burstParticles.forEach(b => {
+        if (b.life > 0) {
+          b.life -= dt;
+          b.vel.y -= 9*dt;
+          b.mesh.position.addScaledVector(b.vel, dt);
+          b.mat.opacity = Math.max(0, b.life/0.7);
+          if (b.life <= 0) b.mesh.visible = false;
+        }
+      });
 
-      if (!state.inTransition && zoneProgress01 >= 1 && state.themeIdx < THEMES.length - 1) {
-        state.inTransition = true;
-        state.transitionT = 0;
-        SoundEngine.transition();
+      // ---- zone / world progression ----
+      const planet = currentPlanet();
+      const zoneProgress01 = (state.distance - state.zoneDistanceAtLastTransition) / planet.zoneDistance;
+      zoneProgress.style.width = Math.min(100, zoneProgress01*100) + '%';
+      updateLevelProgressUI();
+
+      if (!state.inTransition && zoneProgress01 >= 1) {
+        if (state.themeIdx < 3) {
+          state.inTransition = true; state.transitionT = 0; state.transitionKind = 'world';
+          SoundEngine.transition();
+        } else if (planet.isInfinite) {
+          // Infinite mode never "completes" — loop back to world 0 and keep going forever.
+          state.inTransition = true; state.transitionT = 0; state.transitionKind = 'world-loop';
+          SoundEngine.transition();
+        } else {
+          // planet complete!
+          state.inTransition = true; state.transitionT = 0; state.transitionKind = 'planet-complete';
+          SoundEngine.levelComplete();
+        }
       }
       if (state.inTransition) {
-        state.transitionT += dt / 1.0; // 1 second transition
-        const nextIdx = Math.min(state.themeIdx + 1, THEMES.length - 1);
-        applyThemeBlend(state.themeIdx, nextIdx, Math.min(1, state.transitionT));
-        state.shake = Math.max(state.shake, 0.06);
-        if (state.transitionT >= 1) {
-          state.themeIdx = nextIdx;
-          maxZoneReached = Math.max(maxZoneReached, state.themeIdx);
-          state.zoneDistanceAtLastTransition = state.distance;
-          state.inTransition = false;
-          applyThemeInstant(state.themeIdx);
-          SoundEngine.startDrone(state.themeIdx);
+        state.transitionT += dt / (state.transitionKind === 'planet-complete' ? 1.6 : 1.1);
+        if (state.transitionKind === 'world' || state.transitionKind === 'world-loop') {
+          const nextIdx = state.transitionKind === 'world-loop' ? 0 : Math.min(state.themeIdx+1, 3);
+          applyThemeBlend(state.planetIdx, state.themeIdx, state.planetIdx, nextIdx, Math.min(1, state.transitionT));
+          state.shake = Math.max(state.shake, 0.05);
+          if (state.transitionT >= 1) {
+            state.themeIdx = nextIdx;
+            state.zoneDistanceAtLastTransition = state.distance;
+            state.inTransition = false;
+            applyThemeInstant(state.planetIdx, state.themeIdx);
+            SoundEngine.startDrone(state.themeIdx, 1 + state.planetIdx*0.15);
+            showZoneCard(currentWorld().name, 'Zone ' + (state.themeIdx+1) + ' of 4', 1500);
+          }
+        } else if (state.transitionKind === 'planet-complete') {
+          if (state.transitionT >= 1) {
+            finishPlanetRun();
+          }
         }
       }
 
       // milestone tick every 50 units
       const zoneLocal = Math.floor(state.distance / 50);
-      if (zoneLocal !== state.lastTickZone) {
-        state.lastTickZone = zoneLocal;
-        SoundEngine.tick(state.themeIdx);
-      }
+      if (zoneLocal !== state.lastTickZone) { state.lastTickZone = zoneLocal; SoundEngine.tick(state.themeIdx); }
 
       // ---- collisions ----
-      if (checkCollisions()) {
+      if (checkCollisions(dt)) {
         endGame();
       } else {
-        hud.textContent = Math.floor(state.distance);
+        const scoreMul = state.powerups.multi ? 2 : 1;
+        state.score = Math.floor(state.distance) * scoreMul;
+        hud.textContent = state.score + ' / ' + currentPlanet().finishDistance;
       }
 
       keyLight.position.x = playerGroup.position.x*0.5;
+      accentLight.position.x = -playerGroup.position.x*0.3 - 4;
     }
 
-    // ---- camera: smoother follow with slight look-ahead based on lane velocity ----
+    // ---- camera ----
     let camX = 0, camY = 5.5;
     if (state.shake > 0) {
       state.shake -= dt;
       camX = (Math.random()-0.5)*state.shake*2;
       camY = 5.5 + (Math.random()-0.5)*state.shake*2;
     }
-    const lookAhead = state.running ? state.laneVel * 0.02 : 0;
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerGroup.position.x*0.4 + camX + lookAhead, 0.06);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.1);
+    const lookAhead = (state.running && !state.paused) ? state.laneVel * 0.018 : 0;
+    const camDistBonus = state.running ? Math.min(1.4, state.speed*0.02) : 0;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerGroup.position.x*0.4 + camX + lookAhead, 0.065);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY + camDistBonus*0.15, 0.09);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 9 + camDistBonus, 0.05);
     camera.lookAt(playerGroup.position.x*0.4, 0.8, playerGroup.position.z - 6);
 
     renderer.render(scene, camera);
   }
   animate();
+
+  function finishPlanetRun() {
+    state.running = false;
+    const finalScore = Math.floor(state.distance);
+    const prevBest = SAVE.bestDistance[state.planetIdx] || 0;
+    SAVE.bestDistance[state.planetIdx] = Math.max(prevBest, finalScore);
+    SAVE.stars[state.planetIdx] = 3;
+    SAVE.unlockedLevel = Math.max(SAVE.unlockedLevel, state.planetIdx+1);
+
+    overTitleText.textContent = state.planetIdx === PLANETS.length-2 ? 'JOURNEY COMPLETE' : 'WORLD CLEARED';
+    finalScoreEl.textContent = finalScore;
+    bestScoreLine.textContent = 'Best on ' + PLANETS[state.planetIdx].name + ': ' + SAVE.bestDistance[state.planetIdx];
+    zonesReachedLine.textContent = PLANETS[state.planetIdx].name + ' fully cleared!';
+    starsLine.innerHTML = renderStars(3);
+    overScreen.style.display = 'flex';
+    touchControls.classList.remove('active');
+    muteBtn.style.display = 'none';
+    pauseBtn.style.display = 'none';
+    zoneProgressWrap.style.display = 'none';
+    levelProgressEl.style.display = 'none';
+    SoundEngine.stopDrone();
+  }
 
   window.addEventListener('resize', () => {
     width = container.clientWidth; height = container.clientHeight;
@@ -946,13 +1878,37 @@
     renderer.setSize(width, height);
   });
 
-  document.getElementById('startBtn').addEventListener('click', () => {
+  // ---------- Screen wiring ----------
+  document.getElementById('playBtn').addEventListener('click', () => {
     startScreen.style.display = 'none';
-    resetGame();
+    buildLevelSelect();
+    levelSelectScreen.style.display = 'flex';
+  });
+  document.getElementById('backToStartBtn').addEventListener('click', () => {
+    levelSelectScreen.style.display = 'none';
+    startScreen.style.display = 'flex';
   });
   document.getElementById('retryBtn').addEventListener('click', () => {
-    resetGame();
+    startRun(state.planetIdx);
   });
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    overScreen.style.display = 'none';
+    buildLevelSelect();
+    levelSelectScreen.style.display = 'flex';
+  });
+  document.getElementById('resumeBtn').addEventListener('click', togglePause);
+  document.getElementById('quitBtn').addEventListener('click', () => {
+    state.running = false; state.paused = false;
+    pauseScreen.style.display = 'none';
+    touchControls.classList.remove('active');
+    muteBtn.style.display = 'none'; pauseBtn.style.display='none';
+    zoneProgressWrap.style.display = 'none'; levelProgressEl.style.display='none';
+    hud.style.display='none'; bestEl.style.display='none'; comboLabel.classList.remove('show');
+    SoundEngine.stopDrone();
+    buildLevelSelect();
+    levelSelectScreen.style.display = 'flex';
+  });
+  pauseBtn.addEventListener('click', togglePause);
   muteBtn.addEventListener('click', () => {
     const m = SoundEngine.toggleMute();
     muteBtn.textContent = m ? '🔇' : '🔊';
