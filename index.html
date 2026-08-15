@@ -9,6 +9,38 @@
   #canvas-container { width:100vw; height:100vh; position:relative; user-select:none; }
   canvas { display:block; }
 
+  /* SATYA'S STUDIO SPLASH SCREEN */
+  #studioSplash {
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    opacity:1;
+    visibility:visible;
+    transition:opacity .85s ease, visibility .85s ease;
+  }
+  #studioSplash img {
+    display:block;
+    width:min(82vw, 760px);
+    max-height:82vh;
+    object-fit:contain;
+    user-select:none;
+    -webkit-user-drag:none;
+    animation: studioLogoIn 1.15s ease-out both;
+  }
+  #studioSplash.hide {
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  @keyframes studioLogoIn {
+    from { opacity:0; transform:scale(.965); }
+    to { opacity:1; transform:scale(1); }
+  }
+
   #hud { position:absolute; top:18px; left:50%; transform:translateX(-50%); color:#ffe14d; font-size:22px; font-weight:700; letter-spacing:1px; white-space:nowrap;
     text-shadow:0 0 12px rgba(255,225,77,.8), 0 0 30px rgba(255,225,77,.4); pointer-events:none; display:none; transition: color .6s; }
   #comboLabel { position:absolute; top:52px; left:50%; transform:translateX(-50%); font-size:13px; letter-spacing:2px; color:#ff9f4d;
@@ -95,6 +127,10 @@
   <div id="powerupBar"></div>
 
   <div id="zoneCard"><div class="zoneCardInner"><div id="zoneCardTitle"></div><div id="zoneCardSub"></div></div></div>
+
+  <div id="studioSplash" aria-label="Satya's Studio">
+    <img src="assets/satya-studio.png" alt="Satya's Studio" draggable="false">
+  </div>
 
   <div id="startScreen">
     <div class="title">ORBIT RUNNER</div>
@@ -1877,6 +1913,24 @@
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
   });
+
+  // ---------- Satya's Studio splash ----------
+  // The game is allowed to initialize underneath the splash; after the page
+  // finishes loading, the studio logo holds briefly and then fades away.
+  function dismissStudioSplash() {
+    const splash = document.getElementById('studioSplash');
+    if (!splash) return;
+    setTimeout(() => {
+      splash.classList.add('hide');
+      setTimeout(() => splash.remove(), 900);
+    }, 1600);
+  }
+
+  if (document.readyState === 'complete') {
+    dismissStudioSplash();
+  } else {
+    window.addEventListener('load', dismissStudioSplash, { once:true });
+  }
 
   // ---------- Screen wiring ----------
   document.getElementById('playBtn').addEventListener('click', () => {
