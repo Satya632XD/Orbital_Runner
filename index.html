@@ -9,37 +9,170 @@
   #canvas-container { width:100vw; height:100vh; position:relative; user-select:none; }
   canvas { display:block; }
 
-  /* SATYA'S STUDIO SPLASH SCREEN */
+  /* =========================================================
+     SATYA'S STUDIO CINEMATIC SPLASH
+     Timeline: 0-2s black -> 2-4s logo -> 4-5s fade to game
+     ========================================================= */
   #studioSplash {
-    position:fixed;
-    inset:0;
-    z-index:9999;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:#000;
-    opacity:1;
-    visibility:visible;
-    transition:opacity .85s ease, visibility .85s ease;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 1s cubic-bezier(.65,0,.35,1), visibility 1s linear;
   }
-  #studioSplash img {
-    display:block;
-    width:min(82vw, 760px);
-    max-height:82vh;
-    object-fit:contain;
-    user-select:none;
-    -webkit-user-drag:none;
-    animation: studioLogoIn 1.15s ease-out both;
+
+  #studioSplash::before {
+    content: '';
+    position: absolute;
+    inset: -10%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,188,74,.10) 0%, rgba(255,188,74,.035) 20%, transparent 48%),
+      radial-gradient(circle at 18% 76%, rgba(255,150,45,.06) 0%, transparent 30%),
+      radial-gradient(circle at 84% 22%, rgba(117,176,255,.05) 0%, transparent 28%),
+      #000;
+    opacity: 0;
+    transform: scale(1.04);
+    animation: splashAtmosphere 5s ease-out forwards;
   }
+
+  #studioSplash::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.20) 66%, rgba(0,0,0,.78) 100%),
+      linear-gradient(180deg, rgba(0,0,0,.34), transparent 24%, transparent 76%, rgba(0,0,0,.45));
+    opacity: .96;
+  }
+
   #studioSplash.hide {
-    opacity:0;
-    visibility:hidden;
-    pointer-events:none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
-  @keyframes studioLogoIn {
-    from { opacity:0; transform:scale(.965); }
-    to { opacity:1; transform:scale(1); }
+
+  #studioSplashLogoWrap {
+    position: relative;
+    z-index: 3;
+    width: min(82vw, 760px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(10px) scale(.965);
+    animation: studioLogoSequence 5s cubic-bezier(.2,.75,.2,1) forwards;
   }
+
+  #studioSplashLogoWrap::before {
+    content: '';
+    position: absolute;
+    width: 58%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,193,87,.22) 0%, rgba(255,172,57,.09) 33%, transparent 70%);
+    filter: blur(28px);
+    opacity: 0;
+    animation: studioHalo 5s ease-out forwards;
+  }
+
+  #studioSplashLogoWrap::after {
+    content: '';
+    position: absolute;
+    width: 30%;
+    height: 125%;
+    left: -80%;
+    top: -12%;
+    transform: rotate(18deg);
+    background: linear-gradient(90deg, transparent, rgba(255,244,210,.0), rgba(255,244,210,.44), rgba(255,244,210,.0), transparent);
+    filter: blur(12px);
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: studioLightSweep 5s ease-in-out forwards;
+  }
+
+  #studioSplash img {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 0 24px rgba(255,183,67,.10));
+    opacity: 0;
+    animation: studioImageReveal 5s cubic-bezier(.22,.61,.36,1) forwards;
+  }
+
+  #studioSplashMissing {
+    position: absolute;
+    z-index: 4;
+    width: min(82vw, 760px);
+    text-align: center;
+    color: rgba(255,255,255,.35);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes splashAtmosphere {
+    0%, 39% { opacity: 0; transform: scale(1.04); }
+    45% { opacity: 1; transform: scale(1.015); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes studioLogoSequence {
+    0%, 38% { opacity: 0; transform: translateY(10px) scale(.965); }
+    45% { opacity: 1; transform: translateY(0) scale(.985); }
+    56% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateY(-2px) scale(1.008); }
+    100% { opacity: 0; transform: translateY(-3px) scale(1.018); }
+  }
+
+  @keyframes studioImageReveal {
+    0%, 38% { opacity: 0; transform: scale(.97); }
+    44% { opacity: 1; transform: scale(.985); }
+    56% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1.006); }
+    100% { opacity: 0; transform: scale(1.014); }
+  }
+
+  @keyframes studioHalo {
+    0%, 38% { opacity: 0; transform: scale(.85); }
+    47% { opacity: .75; transform: scale(1); }
+    70% { opacity: .42; transform: scale(1.08); }
+    100% { opacity: 0; transform: scale(1.16); }
+  }
+
+  @keyframes studioLightSweep {
+    0%, 43% { left: -80%; opacity: 0; }
+    49% { opacity: .0; }
+    53% { left: -12%; opacity: .9; }
+    60% { left: 108%; opacity: .0; }
+    100% { left: 108%; opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #studioSplashLogoWrap, #studioSplash img, #studioSplash::before,
+    #studioSplashLogoWrap::before, #studioSplashLogoWrap::after {
+      animation: none !important;
+    }
+    #studioSplashLogoWrap, #studioSplash img { opacity: 1; transform: none; }
+    #studioSplash::before { opacity: 1; transform: none; }
+    #studioSplashLogoWrap::before { opacity: .5; }
+  }
+
 
   #hud { position:absolute; top:18px; left:50%; transform:translateX(-50%); color:#ffe14d; font-size:22px; font-weight:700; letter-spacing:1px; white-space:nowrap;
     text-shadow:0 0 12px rgba(255,225,77,.8), 0 0 30px rgba(255,225,77,.4); pointer-events:none; display:none; transition: color .6s; }
@@ -128,8 +261,11 @@
 
   <div id="zoneCard"><div class="zoneCardInner"><div id="zoneCardTitle"></div><div id="zoneCardSub"></div></div></div>
 
-  <div id="studioSplash" aria-label="Satya's Studio">
-    <img src="assets/satya-studio.png" alt="Satya's Studio" draggable="false">
+  <div id="studioSplash" aria-label="Satya's Studio" aria-hidden="true">
+    <div id="studioSplashLogoWrap">
+      <img id="studioSplashLogo" src="assets/satya-studio.png" alt="Satya's Studio" draggable="false" decoding="async">
+    </div>
+    <div id="studioSplashMissing">Satya's Studio</div>
   </div>
 
   <div id="startScreen">
@@ -1914,23 +2050,120 @@
     renderer.setSize(width, height);
   });
 
-  // ---------- Satya's Studio splash ----------
-  // The game is allowed to initialize underneath the splash; after the page
-  // finishes loading, the studio logo holds briefly and then fades away.
-  function dismissStudioSplash() {
-    const splash = document.getElementById('studioSplash');
-    if (!splash) return;
-    setTimeout(() => {
-      splash.classList.add('hide');
-      setTimeout(() => splash.remove(), 900);
-    }, 1600);
+  // ---------- Satya's Studio cinematic splash ----------
+  // Exact visual timeline:
+  // 0.0s - 2.0s: pure black
+  // 2.0s - 4.0s: studio logo reveal + cinematic light sweep
+  // 4.0s - 5.0s: logo fades away into the game
+  //
+  // Audio note: mobile browsers can block autoplay. We attempt the ambient
+  // drone immediately and also resume it on the first user interaction.
+  const studioSplash = document.getElementById('studioSplash');
+  const studioLogo = document.getElementById('studioSplashLogo');
+  const studioMissing = document.getElementById('studioSplashMissing');
+  let studioAudioStarted = false;
+
+  function makeStudioCinematicSound() {
+    if (studioAudioStarted) return true;
+    studioAudioStarted = true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+
+      const ctx = new AC();
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 0.8);
+      master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 5.0);
+      master.connect(ctx.destination);
+
+      // Deep cinematic drone.
+      const drone = ctx.createOscillator();
+      const droneGain = ctx.createGain();
+      drone.type = 'sine';
+      drone.frequency.setValueAtTime(49, ctx.currentTime);
+      drone.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 4.7);
+      droneGain.gain.value = 0.42;
+      drone.connect(droneGain).connect(master);
+      drone.start();
+      drone.stop(ctx.currentTime + 5.2);
+
+      // Warm upper harmonic.
+      const harmonic = ctx.createOscillator();
+      const harmonicGain = ctx.createGain();
+      harmonic.type = 'triangle';
+      harmonic.frequency.setValueAtTime(98, ctx.currentTime);
+      harmonic.frequency.exponentialRampToValueAtTime(74, ctx.currentTime + 4.5);
+      harmonicGain.gain.value = 0.08;
+      harmonic.connect(harmonicGain).connect(master);
+      harmonic.start();
+      harmonic.stop(ctx.currentTime + 5.2);
+
+      // Soft filtered noise for the cinematic air/room texture.
+      const bufferLength = Math.max(1, Math.floor(ctx.sampleRate * 5));
+      const buffer = ctx.createBuffer(1, bufferLength, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = last * 0.985 + white * 0.015;
+        data[i] = last;
+      }
+      const noise = ctx.createBufferSource();
+      const noiseFilter = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+      noise.buffer = buffer;
+      noiseFilter.type = 'lowpass';
+      noiseFilter.frequency.setValueAtTime(780, ctx.currentTime);
+      noiseFilter.frequency.exponentialRampToValueAtTime(360, ctx.currentTime + 4.6);
+      noiseGain.gain.value = 0.18;
+      noise.connect(noiseFilter).connect(noiseGain).connect(master);
+      noise.start();
+      noise.stop(ctx.currentTime + 5.0);
+
+      // Tiny logo-arrival shimmer around 2 seconds.
+      const shimmer = ctx.createOscillator();
+      const shimmerGain = ctx.createGain();
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(660, ctx.currentTime + 2.0);
+      shimmer.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 2.35);
+      shimmerGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 2.05);
+      shimmerGain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.45);
+      shimmer.connect(shimmerGain).connect(master);
+      shimmer.start(ctx.currentTime + 2.0);
+      shimmer.stop(ctx.currentTime + 2.6);
+
+      if (ctx.state === 'suspended') {
+        return ctx.resume().then(() => true).catch(() => false);
+      }
+      return true;
+    } catch (err) {
+      studioAudioStarted = false;
+      return false;
+    }
   }
 
-  if (document.readyState === 'complete') {
-    dismissStudioSplash();
-  } else {
-    window.addEventListener('load', dismissStudioSplash, { once:true });
-  }
+  // Hide a broken/missing image rather than showing a broken-image icon.
+  studioLogo.addEventListener('error', () => {
+    studioLogo.style.display = 'none';
+    studioMissing.style.opacity = '0';
+  }, { once:true });
+
+  // Try the cinematic sound at boot, then retry after the first interaction
+  // if the browser's autoplay policy suspended the audio context.
+  makeStudioCinematicSound();
+  const unlockStudioAudio = () => makeStudioCinematicSound();
+  window.addEventListener('pointerdown', unlockStudioAudio, { once:true, passive:true });
+  window.addEventListener('touchstart', unlockStudioAudio, { once:true, passive:true });
+  window.addEventListener('keydown', unlockStudioAudio, { once:true });
+
+  // Let the CSS animation run its full 5 seconds before removing the splash.
+  window.setTimeout(() => {
+    studioSplash.classList.add('hide');
+    window.setTimeout(() => studioSplash.remove(), 1050);
+  }, 5000);
+
 
   // ---------- Screen wiring ----------
   document.getElementById('playBtn').addEventListener('click', () => {
